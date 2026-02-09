@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ansef | Compléter votre profil</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --primary-dark: #2667cc;
+            --primary-light: #5d9cff;
+            --secondary: #ff006e;
+            --accent: #8338ec;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #38b000;
+            --warning: #ff9e00;
+            --danger: #ff0054;
+            --gradient-primary: linear-gradient(135deg, #3a86ff 0%, #8338ec 100%);
+            --gradient-success: linear-gradient(135deg, #38b000 0%, #9ef01a 100%);
+            --gradient-dark: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gradient-dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        /* Glass card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .profile-container {
+            max-width: 600px;
+            width: 100%;
+            margin: auto;
+        }
+
+        /* Logo */
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 40px;
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 10px 30px rgba(58, 134, 255, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Form elements */
+        .form-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            padding: 14px 18px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+            color: white;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-group-text {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            border-right: none;
+            border-radius: 12px 0 0 12px;
+            padding: 14px 18px;
+        }
+
+        /* Buttons */
+        .btn-primary-gradient {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            padding: 16px 30px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(58, 134, 255, 0.3);
+        }
+
+        .btn-primary-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(58, 134, 255, 0.4);
+            color: white;
+        }
+
+        .btn-secondary-glass {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 16px 30px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary-glass:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        /* Progress bar */
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: var(--gradient-primary);
+            border-radius: 4px;
+        }
+
+        /* Info box */
+        .info-box {
+            background: rgba(58, 134, 255, 0.1);
+            border-left: 4px solid var(--primary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Custom select dropdown styling */
+        .form-select option {
+            background-color: var(--dark);
+            color: white;
+        }
+
+        .form-select option[value=""][disabled] {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Form text */
+        .form-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--primary), var(--accent));
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .glass-card {
+                padding: 30px 20px;
+                margin: 15px;
+            }
+            
+            .logo {
+                width: 80px;
+                height: 80px;
+                font-size: 32px;
+            }
+            
+            .btn-primary-gradient, .btn-secondary-glass {
+                padding: 14px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="profile-container">
+            <div class="glass-card" data-aos="zoom-in" data-aos-duration="800">
+                <!-- Logo et titre -->
+                <div class="text-center mb-4">
+                    <div class="logo">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    <h2 class="fw-bold mb-2">Compléter votre profil</h2>
+                    <p class="opacity-75">Pour personnaliser votre expérience Ansef</p>
+                </div>
+                
+                <!-- Progression -->
+                <div class="progress">
+                    <div class="progress-bar" style="width: 100%"></div>
+                </div>
+                
+                <!-- Instructions -->
+                <div class="info-box">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-info-circle me-3 mt-1" style="color: var(--primary); font-size: 1.2rem;"></i>
+                        <div>
+                            <h6 class="fw-bold mb-2">Pourquoi ces informations ?</h6>
+                            <p class="small mb-0 opacity-75">
+                                Ces données nous permettent de calculer vos besoins nutritionnels personnalisés 
+                                et de suivre vos progrès efficacement.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert glass-card mb-4 fade-in" 
+                                 style="border-left: 5px solid {% if category == 'danger' %}var(--danger){% else %}var(--success){% endif %}; padding: 15px 20px;">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-{% if category == 'danger' %}exclamation-triangle{% else %}check-circle{% endif %} me-3" 
+                                       style="color: {% if category == 'danger' %}var(--danger){% else %}var(--success){% endif %}; font-size: 1.2rem;"></i>
+                                    <span class="fw-500">{{ message }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form method="POST" class="mt-3">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <!-- Date de naissance -->
+                        <div class="col-md-6 mb-4">
+                            <label for="date_naissance" class="form-label">
+                                <i class="fas fa-birthday-cake me-2"></i>Date de naissance
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                                {{ form.date_naissance(class="form-control", placeholder="2000-01-31") }}
+                            </div>
+                            <div class="form-text">
+                                Format: Année-Mois-Jour (ex: 2000-01-31)
+                            </div>
+                        </div>
+                        
+                        <!-- Sexe -->
+                        <div class="col-md-6 mb-4">
+                            <label for="sexe" class="form-label">
+                                <i class="fas fa-venus-mars me-2"></i>Sexe
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                {{ form.sexe(class="form-select") }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Taille et Poids -->
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label for="taille" class="form-label">
+                                <i class="fas fa-ruler-vertical me-2"></i>Taille (cm)
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-arrows-alt-v"></i>
+                                </span>
+                                {{ form.taille(class="form-control", placeholder="Ex: 175") }}
+                                <span class="input-group-text" style="border-left: none; border-radius: 0 12px 12px 0;">cm</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <label for="poids_actuelle" class="form-label">
+                                <i class="fas fa-weight me-2"></i>Poids actuel (kg)
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-balance-scale"></i>
+                                </span>
+                                {{ form.poids_actuelle(class="form-control", placeholder="Ex: 70") }}
+                                <span class="input-group-text" style="border-left: none; border-radius: 0 12px 12px 0;">kg</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Objectif de poids -->
+                    <div class="mb-4">
+                        <label for="objectif_poids" class="form-label">
+                            <i class="fas fa-bullseye me-2"></i>Objectif de poids (kg)
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-trophy"></i>
+                            </span>
+                            {{ form.objectif_poids(class="form-control", placeholder="Ex: 65") }}
+                            <span class="input-group-text" style="border-left: none; border-radius: 0 12px 12px 0;">kg</span>
+                        </div>
+                        <div class="form-text">
+                            Le poids que vous souhaitez atteindre
+                        </div>
+                    </div>
+                    
+                    <!-- Niveau d'activité -->
+                    <div class="mb-5">
+                        <label for="niveau_activite" class="form-label">
+                            <i class="fas fa-running me-2"></i>Niveau d'activité
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-heartbeat"></i>
+                            </span>
+                            {{ form.niveau_activite(class="form-select") }}
+                        </div>
+                        <div class="form-text">
+                            Détermine votre besoin calorique quotidien
+                        </div>
+                    </div>
+                    
+                    <!-- Boutons -->
+                    <div class="d-grid gap-3 d-md-flex justify-content-md-between">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary-glass flex-grow-1">
+                            <i class="fas fa-arrow-left me-2"></i>Plus tard
+                        </a>
+                        <button type="submit" class="btn btn-primary-gradient flex-grow-1">
+                            <i class="fas fa-save me-2"></i>Compléter mon profil
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Footer -->
+                <div class="text-center mt-5 pt-3 border-top border-opacity-10" style="border-color: rgba(255, 255, 255, 0.1) !important;">
+                    <p class="small opacity-75 mb-0">
+                        <i class="fas fa-lock me-1"></i>
+                        Vos informations personnelles sont strictement confidentielles
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            mirror: false
+        });
+
+        // Validation de la date de naissance
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateField = document.getElementById('date_naissance');
+            
+            if (dateField) {
+                // Calcul automatique de l'âge
+                dateField.addEventListener('change', function() {
+                    const birthDate = new Date(this.value);
+                    const today = new Date();
+                    let age = today.getFullYear() - birthDate.getFullYear();
+                    const m = today.getMonth() - birthDate.getMonth();
+                    
+                    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                        age--;
+                    }
+                    
+                    if (age < 10) {
+                        alert('Vous devez avoir au moins 10 ans pour utiliser cette application.');
+                        this.value = '';
+                        this.focus();
+                    } else if (age > 120) {
+                        alert('Veuillez vérifier votre date de naissance.');
+                        this.value = '';
+                        this.focus();
+                    }
+                });
+            }
+            
+            // Validation des poids
+            const poidsActuel = document.getElementById('poids_actuelle');
+            const objectifPoids = document.getElementById('objectif_poids');
+            
+            if (poidsActuel && objectifPoids) {
+                function validatePoids() {
+                    if (poidsActuel.value && objectifPoids.value) {
+                        const poidsA = parseFloat(poidsActuel.value);
+                        const poidsO = parseFloat(objectifPoids.value);
+                        
+                        // Validation des valeurs raisonnables
+                        if (poidsA < 30 || poidsA > 300) {
+                            alert('Veuillez entrer un poids actuel valide (entre 30 et 300 kg).');
+                            poidsActuel.focus();
+                            return false;
+                        }
+                        
+                        if (poidsO < 30 || poidsO > 300) {
+                            alert('Veuillez entrer un objectif de poids valide (entre 30 et 300 kg).');
+                            objectifPoids.focus();
+                            return false;
+                        }
+                        
+                        // Validation de la différence raisonnable
+                        if (Math.abs(poidsA - poidsO) > 100) {
+                            alert('La différence entre votre poids actuel et votre objectif semble trop importante. Veuillez vérifier.');
+                            objectifPoids.focus();
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+                
+                poidsActuel.addEventListener('change', validatePoids);
+                objectifPoids.addEventListener('change', validatePoids);
+            }
+            
+            // Validation de la taille
+            const tailleField = document.getElementById('taille');
+            if (tailleField) {
+                tailleField.addEventListener('change', function() {
+                    const taille = parseFloat(this.value);
+                    if (taille < 100 || taille > 250) {
+                        alert('Veuillez entrer une taille valide (entre 100 et 250 cm).');
+                        this.focus();
+                    }
+                });
+            }
+            
+            // Form submission validation
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                // Validation simple des champs requis
+                const requiredFields = ['date_naissance', 'sexe', 'taille', 'poids_actuelle', 'objectif_poids', 'niveau_activite'];
+                let isValid = true;
+                
+                requiredFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (field && !field.value) {
+                        isValid = false;
+                        field.style.borderColor = 'var(--danger)';
+                    } else if (field) {
+                        field.style.borderColor = '';
+                    }
+                });
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Veuillez remplir tous les champs obligatoires.');
+                    return false;
+                }
+                
+                return true;
+            });
+        });
+    </script>
+</body>
+</html>

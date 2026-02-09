@@ -1,0 +1,1019 @@
+[file name]: ajouter_repas.html
+[file content begin]
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ansef | Nouveau Repas</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --primary-dark: #2667cc;
+            --primary-light: #5d9cff;
+            --secondary: #ff006e;
+            --accent: #8338ec;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #38b000;
+            --warning: #ff9e00;
+            --danger: #ff0054;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.15);
+            --gradient-primary: linear-gradient(135deg, #3a86ff 0%, #8338ec 100%);
+            --gradient-success: linear-gradient(135deg, #38b000 0%, #9ef01a 100%);
+            --gradient-warning: linear-gradient(135deg, #ff9e00 0%, #ff006e 100%);
+            --gradient-accent: linear-gradient(135deg, #8338ec 0%, #ff006e 100%);
+            --gradient-dark: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gradient-dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        /* Navigation moderne */
+        .navbar-modern {
+            background: rgba(26, 26, 46, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-modern .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-modern .nav-link {
+            color: var(--light) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-modern .nav-link:hover {
+            background: rgba(58, 134, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Main container */
+        .main-container {
+            padding-top: 100px;
+            padding-bottom: 50px;
+        }
+
+        /* Glass card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Search bar */
+        .search-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 18px 25px;
+            padding-left: 55px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.2rem;
+        }
+
+        /* Search results */
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            margin-top: 10px;
+            max-height: 350px;
+            overflow-y: auto;
+            display: none;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .search-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-item:hover {
+            background: rgba(58, 134, 255, 0.15);
+        }
+
+        /* Selected foods list */
+        .selected-foods-container {
+            min-height: 200px;
+            margin-bottom: 25px;
+        }
+
+        .food-item-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .food-item-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-3px);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quantity-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .quantity-input {
+            width: 80px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            padding: 8px;
+        }
+
+        .remove-btn {
+            background: rgba(255, 0, 84, 0.2);
+            border: 1px solid rgba(255, 0, 84, 0.3);
+            color: #ff9e00;
+            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: rgba(255, 0, 84, 0.3);
+            color: #ff0054;
+            transform: scale(1.1);
+        }
+
+        /* Nutrition badges */
+        .nutrition-badge {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            margin-right: 5px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        /* Total calories panel */
+        .total-panel {
+            background: linear-gradient(135deg, rgba(58, 134, 255, 0.2) 0%, rgba(131, 56, 236, 0.2) 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .total-calories-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #e0e0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        /* Form elements */
+        .form-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 18px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+            color: white;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Meal type selector */
+        .meal-type-selector {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .meal-type-btn {
+            flex: 1;
+            min-width: 120px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            padding: 18px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .meal-type-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-3px);
+        }
+
+        .meal-type-btn.active {
+            background: rgba(58, 134, 255, 0.2);
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(58, 134, 255, 0.3);
+        }
+
+        .meal-type-icon {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--primary-light);
+        }
+
+        .meal-type-btn.active .meal-type-icon {
+            color: white;
+        }
+
+        /* Buttons */
+        .btn-primary-gradient {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            padding: 14px 30px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(58, 134, 255, 0.3);
+        }
+
+        .btn-primary-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(58, 134, 255, 0.4);
+            color: white;
+        }
+
+        .btn-secondary-glass {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 14px 30px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary-glass:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--primary), var(--accent));
+            border-radius: 10px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding-top: 80px;
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            .glass-card {
+                padding: 25px 20px;
+            }
+            
+            .meal-type-selector {
+                flex-direction: column;
+            }
+            
+            .total-calories-display {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+<body class="gradient-animate">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-modern fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-heartbeat me-2"></i>
+                Ansef
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars text-white"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item mx-2">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-home me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link" href="{{ url_for('historique_repas') }}">
+                            <i class="fas fa-history me-1"></i>Historique
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown mx-2">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar-sm me-2" style="width: 36px; height: 36px; background: var(--gradient-primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; box-shadow: 0 4px 10px rgba(58, 134, 255, 0.3);">
+                                {{ current_user.prenom[0] }}{{ current_user.nom[0] }}
+                            </div>
+                            {{ current_user.prenom }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="background: rgba(26, 26, 46, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <li><a class="dropdown-item text-white" href="#"><i class="fas fa-user me-2"></i>Profil</a></li>
+                            <li><a class="dropdown-item text-white" href="#"><i class="fas fa-cog me-2"></i>Paramètres</a></li>
+                            <li><hr class="dropdown-divider" style="border-color: rgba(255, 255, 255, 0.1);"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-container">
+        <!-- Header -->
+        <div class="row mb-4" data-aos="fade-up">
+            <div class="col-12">
+                <h1 class="display-6 fw-bold mb-3">
+                    <i class="fas fa-utensils me-2 text-warning"></i>
+                    Nouveau Repas
+                </h1>
+                <p class="lead opacity-75">
+                    Ajoutez vos aliments et suivez votre consommation nutritionnelle
+                </p>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="glass-card mb-4 fade-in" data-aos="fade-up" data-aos-delay="100" 
+                         style="border-left: 5px solid {% if category == 'danger' %}var(--danger){% else %}var(--success){% endif %};">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-{% if category == 'danger' %}exclamation-triangle{% else %}check-circle{% endif %} me-3" 
+                               style="color: {% if category == 'danger' %}var(--danger){% else %}var(--success){% endif %}; font-size: 1.5rem;"></i>
+                            <span class="fw-500">{{ message }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row">
+            <!-- Left Column: Form and Search -->
+            <div class="col-lg-8" data-aos="fade-right">
+                <!-- Meal Information Card -->
+                <div class="glass-card mb-4">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-info-circle me-2 text-primary"></i>
+                        Informations du repas
+                    </h4>
+                    
+                    <form method="POST" action="{{ url_for('ajouter_repas') }}" id="repasForm">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Meal Type Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">Type de repas</label>
+                            <div class="meal-type-selector">
+                                <div class="meal-type-btn {% if form.type_repas.data == 'Petit-déjeuner' %}active{% endif %}" 
+                                     onclick="selectMealType('Petit-déjeuner')">
+                                    <div class="meal-type-icon">
+                                        <i class="fas fa-coffee"></i>
+                                    </div>
+                                    <div class="fw-bold">Petit-déjeuner</div>
+                                    <small class="opacity-75">6h - 9h</small>
+                                </div>
+                                <div class="meal-type-btn {% if form.type_repas.data == 'Déjeuner' %}active{% endif %}" 
+                                     onclick="selectMealType('Déjeuner')">
+                                    <div class="meal-type-icon">
+                                        <i class="fas fa-utensils"></i>
+                                    </div>
+                                    <div class="fw-bold">Déjeuner</div>
+                                    <small class="opacity-75">12h - 14h</small>
+                                </div>
+                                <div class="meal-type-btn {% if form.type_repas.data == 'Dîner' %}active{% endif %}" 
+                                     onclick="selectMealType('Dîner')">
+                                    <div class="meal-type-icon">
+                                        <i class="fas fa-moon"></i>
+                                    </div>
+                                    <div class="fw-bold">Dîner</div>
+                                    <small class="opacity-75">19h - 21h</small>
+                                </div>
+                                <div class="meal-type-btn {% if form.type_repas.data == 'Collation' %}active{% endif %}" 
+                                     onclick="selectMealType('Collation')">
+                                    <div class="meal-type-icon">
+                                        <i class="fas fa-apple-alt"></i>
+                                    </div>
+                                    <div class="fw-bold">Collation</div>
+                                    <small class="opacity-75">Entre les repas</small>
+                                </div>
+                            </div>
+                            {{ form.type_repas(class="d-none") }}
+                        </div>
+                        
+                        <!-- Date and Time -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.date_repas.label(class="form-label") }}
+                                    {{ form.date_repas(class="form-control", value=now) }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Search for foods -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3">
+                                <i class="fas fa-search me-2 text-primary"></i>
+                                Rechercher des aliments
+                            </h5>
+                            <div class="search-container">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" class="form-control search-input" 
+                                       id="alimentSearch" 
+                                       placeholder="Tapez le nom d'un aliment (ex: pomme, poulet, riz...)">
+                                <div id="searchResults" class="search-results"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Selected foods list -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0">
+                                    <i class="fas fa-list me-2 text-primary"></i>
+                                    Aliments sélectionnés
+                                    <span class="badge bg-primary ms-2" id="alimentCount">0</span>
+                                </h5>
+                            </div>
+                            
+                            <div class="selected-foods-container" id="selectedAlimentsContainer">
+                                <div id="selectedAlimentsList">
+                                    <div class="empty-state">
+                                        <i class="fas fa-shopping-basket empty-state-icon"></i>
+                                        <h5 class="fw-bold mb-2">Aucun aliment ajouté</h5>
+                                        <p class="opacity-75">Recherchez des aliments ci-dessus pour commencer</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action buttons -->
+                        <div class="d-flex gap-3">
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary-glass flex-grow-1">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Retour au dashboard
+                            </a>
+                            <button type="submit" class="btn btn-primary-gradient flex-grow-1">
+                                <i class="fas fa-save me-2"></i>
+                                Enregistrer le repas
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Right Column: Nutrition Summary -->
+            <div class="col-lg-4" data-aos="fade-left">
+                <!-- Nutrition Summary Card -->
+                <div class="glass-card sticky-top" style="top: 120px;">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-chart-pie me-2 text-warning"></i>
+                        Résumé nutritionnel
+                    </h4>
+                    
+                    <!-- Total Calories -->
+                    <div class="total-panel text-center mb-4">
+                        <div class="total-calories-display" id="totalCalories">0</div>
+                        <div class="text-uppercase small opacity-75">Calories totales</div>
+                    </div>
+                    
+                    <!-- Macronutrients -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Macronutriments</h6>
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="nutrition-value fw-bold fs-5" id="totalProteines">0g</div>
+                                <div class="text-uppercase small opacity-75">Protéines</div>
+                                <div class="mt-1">
+                                    <span class="badge bg-success nutrition-badge">
+                                        <i class="fas fa-drumstick-bite"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="nutrition-value fw-bold fs-5" id="totalGlucides">0g</div>
+                                <div class="text-uppercase small opacity-75">Glucides</div>
+                                <div class="mt-1">
+                                    <span class="badge bg-warning nutrition-badge">
+                                        <i class="fas fa-bread-slice"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="nutrition-value fw-bold fs-5" id="totalLipides">0g</div>
+                                <div class="text-uppercase small opacity-75">Lipides</div>
+                                <div class="mt-1">
+                                    <span class="badge bg-danger nutrition-badge">
+                                        <i class="fas fa-oil-can"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Daily progress -->
+                    <div class="mt-4">
+                        <h6 class="fw-bold mb-3">Progression quotidienne</h6>
+                        {% if objectif_calorique %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>Objectif: {{ objectif_calorique }} kcal</small>
+                                    <small id="progressPercentage">0%</small>
+                                </div>
+                                <div class="progress" style="height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.1);">
+                                    <div class="progress-bar" id="dailyProgressBar" role="progressbar" 
+                                         style="width: 0%; background: var(--gradient-primary);"></div>
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Estimated balance -->
+                        <div class="mt-3 pt-3 border-top border-white-10">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">Balance estimée</span>
+                                <span class="fs-5 fw-bold" id="estimatedBalance">0 kcal</span>
+                            </div>
+                            <small class="opacity-75">Après ajout de ce repas</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            mirror: false
+        });
+
+        let selectedAliments = [];
+        let totalCalories = 0;
+        let totalProteines = 0;
+        let totalGlucides = 0;
+        let totalLipides = 0;
+        
+        // Meal type selection
+        function selectMealType(type) {
+            document.querySelectorAll('.meal-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.meal-type-btn').classList.add('active');
+            document.getElementById('type_repas').value = type;
+        }
+        
+        // Search functionality
+        document.getElementById('alimentSearch').addEventListener('input', function() {
+            const query = this.value;
+            const results = document.getElementById('searchResults');
+            
+            if (query.length >= 2) {
+                fetch(`/rechercher-aliments?q=${encodeURIComponent(query)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        results.innerHTML = '';
+                        
+                        if (data.length > 0) {
+                            data.forEach(aliment => {
+                                const item = document.createElement('div');
+                                item.className = 'search-item fade-in';
+                                item.innerHTML = `
+                                    <div>
+                                        <strong>${aliment.nom}</strong>
+                                        <div class="small opacity-75 mt-1">
+                                            <span class="badge bg-primary me-2">${aliment.calories} kcal/100g</span>
+                                            <span class="me-2">P:${aliment.proteines}g</span>
+                                            <span class="me-2">G:${aliment.glucides}g</span>
+                                            <span>L:${aliment.lipides}g</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-sm" 
+                                            onclick="addAliment(${aliment.id}, '${aliment.nom.replace(/'/g, "\\'")}', ${aliment.calories}, ${aliment.proteines}, ${aliment.glucides}, ${aliment.lipides}); event.stopPropagation();"
+                                            style="background: var(--gradient-primary); color: white; border: none; border-radius: 8px; padding: 5px 12px;">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                `;
+                                item.onclick = function() {
+                                    addAliment(aliment.id, aliment.nom, aliment.calories, aliment.proteines, aliment.glucides, aliment.lipides);
+                                };
+                                results.appendChild(item);
+                            });
+                            results.style.display = 'block';
+                        } else {
+                            results.style.display = 'none';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        results.style.display = 'none';
+                    });
+            } else {
+                results.style.display = 'none';
+            }
+        });
+        
+        // Close search results when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#alimentSearch') && !e.target.closest('#searchResults')) {
+                document.getElementById('searchResults').style.display = 'none';
+            }
+        });
+        
+        function addAliment(id, nom, calories, proteines, glucides, lipides) {
+            // Hide empty state
+            document.getElementById('emptyState')?.remove();
+            
+            // Check if already exists
+            const existingIndex = selectedAliments.findIndex(item => item.id === id);
+            
+            if (existingIndex !== -1) {
+                // Increase quantity by 50g
+                selectedAliments[existingIndex].quantite += 50;
+            } else {
+                // Add new food
+                selectedAliments.push({
+                    id: id,
+                    nom: nom,
+                    calories: calories,
+                    proteines: proteines,
+                    glucides: glucides,
+                    lipides: lipides,
+                    quantite: 100
+                });
+            }
+            
+            updateSelectedAliments();
+            document.getElementById('alimentSearch').value = '';
+            document.getElementById('searchResults').style.display = 'none';
+        }
+        
+        function updateSelectedAliments() {
+            const container = document.getElementById('selectedAlimentsList');
+            
+            if (selectedAliments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-basket empty-state-icon"></i>
+                        <h5 class="fw-bold mb-2">Aucun aliment ajouté</h5>
+                        <p class="opacity-75">Recherchez des aliments ci-dessus pour commencer</p>
+                    </div>
+                `;
+                updateTotals();
+                updateHiddenFields();
+                return;
+            }
+            
+            let html = '';
+            totalCalories = 0;
+            totalProteines = 0;
+            totalGlucides = 0;
+            totalLipides = 0;
+            
+            selectedAliments.forEach((aliment, index) => {
+                const calories = (aliment.calories * aliment.quantite) / 100;
+                const proteines = (aliment.proteines * aliment.quantite) / 100;
+                const glucides = (aliment.glucides * aliment.quantite) / 100;
+                const lipides = (aliment.lipides * aliment.quantite) / 100;
+                
+                totalCalories += calories;
+                totalProteines += proteines;
+                totalGlucides += glucides;
+                totalLipides += lipides;
+                
+                html += `
+                    <div class="food-item-card fade-in">
+                        <div class="row align-items-center">
+                            <div class="col-md-5">
+                                <h6 class="fw-bold mb-1">${aliment.nom}</h6>
+                                <small class="opacity-75">${aliment.calories} kcal/100g</small>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="quantity-control">
+                                    <button class="quantity-btn" onclick="updateQuantite(${index}, ${aliment.quantite - 10})">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" class="quantity-input" 
+                                           value="${aliment.quantite}" min="1"
+                                           onchange="updateQuantite(${index}, this.value)">
+                                    <span class="opacity-75">g</span>
+                                    <button class="quantity-btn" onclick="updateQuantite(${index}, ${aliment.quantite + 10})">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-2 text-center">
+                                <span class="fw-bold text-warning">${Math.round(calories)}</span>
+                                <div class="small opacity-75">kcal</div>
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <div class="remove-btn" onclick="removeAliment(${index})">
+                                    <i class="fas fa-times"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-12">
+                                <span class="badge bg-success nutrition-badge">P: ${proteines.toFixed(1)}g</span>
+                                <span class="badge bg-warning nutrition-badge">G: ${glucides.toFixed(1)}g</span>
+                                <span class="badge bg-danger nutrition-badge">L: ${lipides.toFixed(1)}g</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            updateTotals();
+            updateHiddenFields();
+        }
+        
+        function updateQuantite(index, quantite) {
+            quantite = Math.max(1, parseInt(quantite) || 100);
+            selectedAliments[index].quantite = quantite;
+            updateSelectedAliments();
+        }
+        
+        function removeAliment(index) {
+            selectedAliments.splice(index, 1);
+            updateSelectedAliments();
+        }
+        
+        function updateTotals() {
+            // Update counters
+            document.getElementById('alimentCount').textContent = selectedAliments.length;
+            document.getElementById('totalCalories').textContent = Math.round(totalCalories);
+            document.getElementById('totalProteines').textContent = totalProteines.toFixed(1) + 'g';
+            document.getElementById('totalGlucides').textContent = totalGlucides.toFixed(1) + 'g';
+            document.getElementById('totalLipides').textContent = totalLipides.toFixed(1) + 'g';
+            
+            // Update daily progress
+            {% if objectif_calorique %}
+                const percentage = Math.min(100, (totalCalories / {{ objectif_calorique }} * 100));
+                document.getElementById('progressPercentage').textContent = Math.round(percentage) + '%';
+                document.getElementById('dailyProgressBar').style.width = percentage + '%';
+                
+                // Update estimated balance
+                const estimatedBalance = totalCalories - {{ objectif_calorique }};
+                const balanceElement = document.getElementById('estimatedBalance');
+                balanceElement.textContent = Math.round(estimatedBalance) + ' kcal';
+                balanceElement.className = estimatedBalance > 0 ? 'fs-5 fw-bold text-danger' : 'fs-5 fw-bold text-success';
+            {% endif %}
+        }
+        
+        function updateHiddenFields() {
+            // Remove old hidden fields
+            document.querySelectorAll('input[name="aliment_id[]"], input[name="quantite[]"]').forEach(el => el.remove());
+            
+            // Add new hidden fields
+            selectedAliments.forEach(aliment => {
+                const idField = document.createElement('input');
+                idField.type = 'hidden';
+                idField.name = 'aliment_id[]';
+                idField.value = aliment.id;
+                document.getElementById('repasForm').appendChild(idField);
+                
+                const qtyField = document.createElement('input');
+                qtyField.type = 'hidden';
+                qtyField.name = 'quantite[]';
+                qtyField.value = aliment.quantite;
+                document.getElementById('repasForm').appendChild(qtyField);
+            });
+        }
+        
+        // Form validation
+        document.getElementById('repasForm').addEventListener('submit', function(e) {
+            if (selectedAliments.length === 0) {
+                e.preventDefault();
+                alert('Veuillez ajouter au moins un aliment au repas.');
+                return false;
+            }
+            
+            const typeRepas = document.getElementById('type_repas').value;
+            if (!typeRepas) {
+                e.preventDefault();
+                alert('Veuillez sélectionner un type de repas.');
+                return false;
+            }
+            
+            updateHiddenFields();
+            return true;
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('alimentSearch').focus();
+            }
+        });
+        
+        // Initialize with current time if not set
+        if (!document.getElementById('date_repas').value) {
+            const now = new Date();
+            const localDateTime = now.toISOString().slice(0, 16);
+            document.getElementById('date_repas').value = localDateTime;
+        }
+    </script>
+</body>
+</html>
+[file content end]

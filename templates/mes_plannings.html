@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ansef | Mes Plannings</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --primary-dark: #2667cc;
+            --primary-light: #5d9cff;
+            --secondary: #ff006e;
+            --accent: #8338ec;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --success: #38b000;
+            --warning: #ff9e00;
+            --danger: #ff0054;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --gradient-primary: linear-gradient(135deg, #3a86ff 0%, #8338ec 100%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: var(--light);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        .navbar-modern {
+            background: rgba(26, 26, 46, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-modern .navbar-brand {
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-modern .nav-link {
+            color: var(--light) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-modern .nav-link:hover {
+            background: rgba(58, 134, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .main-container {
+            padding-top: 100px;
+            padding-bottom: 50px;
+        }
+
+        .card-glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .card-glass:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-header-glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            border: none;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(58, 134, 255, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #9ef01a 100%);
+            border: none;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(56, 176, 0, 0.3);
+        }
+
+        .btn-outline-light {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .badge-planning {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 500;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .planning-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .planning-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .text-muted {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+
+        .user-avatar-sm {
+            width: 36px;
+            height: 36px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(58, 134, 255, 0.3);
+        }
+
+        .flash-message {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .flash-message .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding-top: 80px;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .planning-card {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-modern fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-heartbeat me-2"></i>
+                Ansef
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars text-white"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item mx-2">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-home me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link active" href="{{ url_for('mes_plannings') }}">
+                            <i class="fas fa-calendar-alt me-1"></i>Mes Plannings
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link" href="{{ url_for('historique_repas') }}">
+                            <i class="fas fa-history me-1"></i>Historique
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link" href="{{ url_for('statistiques') }}">
+                            <i class="fas fa-chart-line me-1"></i>Statistiques
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown mx-2">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar-sm me-2">
+                                {{ user.prenom[0] }}{{ user.nom[0] }}
+                            </div>
+                            {{ user.prenom }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="background: rgba(26, 26, 46, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <li><a class="dropdown-item text-white" href="{{ url_for('profil') }}"><i class="fas fa-user me-2"></i>Profil</a></li>
+                            <li><hr class="dropdown-divider" style="border-color: rgba(255, 255, 255, 0.1);"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }} alert-dismissible fade show flash-message mb-4" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-{{ 'exclamation-triangle' if category == 'danger' else 'check-circle' }} me-2"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1"><i class="fas fa-calendar-alt me-2"></i>Mes Plannings de Repas</h1>
+                <p class="text-muted mb-0">Gérez vos plannings nutritionnels personnalisés</p>
+            </div>
+            <a href="{{ url_for('generer_planning') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Nouveau Planning
+            </a>
+        </div>
+
+        <!-- Plannings Grid -->
+        {% if plannings %}
+            <div class="row">
+                {% for planning in plannings %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card-glass planning-card h-100">
+                            <div class="card-body p-4">
+                                <!-- En-tête du planning -->
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="card-title mb-1">{{ planning.nom }}</h5>
+                                        <p class="text-muted small mb-0">
+                                            <i class="far fa-calendar me-1"></i>
+                                            {{ planning.date_debut.strftime('%d/%m/%Y') }} - {{ planning.date_fin.strftime('%d/%m/%Y') }}
+                                        </p>
+                                    </div>
+                                    <span class="badge-planning">
+                                        <i class="fas fa-fire me-1"></i>
+                                        {{ planning.calories_journalieres|round }} kcal/j
+                                    </span>
+                                </div>
+                                
+                                <!-- Informations -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <small class="text-muted">Durée</small>
+                                        <small class="fw-bold">
+                                            {% set duree = (planning.date_fin - planning.date_debut).days + 1 %}
+                                            {{ duree }} jour{% if duree > 1 %}s{% endif %}
+                                        </small>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <small class="text-muted">Créé le</small>
+                                        <small class="text-muted">{{ planning.date_creation.strftime('%d/%m/%Y') }}</small>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <small class="text-muted">Jours planifiés</small>
+                                        <small class="fw-bold">{{ planning.jours|length }}</small>
+                                    </div>
+                                </div>
+                                
+                                <!-- Actions -->
+                                <div class="d-grid gap-2">
+                                    <a href="{{ url_for('voir_planning', planning_id=planning.idplanning) }}" class="btn btn-outline-light">
+                                        <i class="fas fa-eye me-2"></i>Voir le planning
+                                    </a>
+                                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#appliquerModal{{ planning.idplanning }}">
+                                        <i class="fas fa-play me-2"></i>Appliquer un jour
+                                    </button>
+                                </div>
+                                
+                                <!-- Modal pour appliquer un jour -->
+                                <div class="modal fade" id="appliquerModal{{ planning.idplanning }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content" style="background: rgba(26, 26, 46, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1);">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Appliquer un jour du planning</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form method="POST" action="{{ url_for('appliquer_planning_jour', planning_id=planning.idplanning) }}">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Sélectionnez le jour à appliquer</label>
+                                                        <select name="jour_num" class="form-select" required style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white;">
+                                                            {% for jour_num in range(1, (planning.date_fin - planning.date_debut).days + 2) %}
+                                                                <option value="{{ jour_num }}">Jour {{ jour_num }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <small class="text-muted">Les repas seront ajoutés à votre historique d'aujourd'hui</small>
+                                                    </div>
+                                                    <div class="d-grid">
+                                                        <button type="submit" class="btn btn-primary">
+                                                            <i class="fas fa-check me-2"></i>Appliquer
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Bouton Supprimer -->
+                                <form method="POST" action="{{ url_for('supprimer_planning', planning_id=planning.idplanning) }}" class="mt-3" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce planning ?');">
+                                    <button type="submit" class="btn btn-link text-danger p-0">
+                                        <i class="fas fa-trash me-1"></i>Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- État vide -->
+            <div class="card-glass">
+                <div class="card-body p-5">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h4 class="mb-3">Aucun planning pour le moment</h4>
+                        <p class="text-muted mb-4">
+                            Créez votre premier planning personnalisé basé sur vos préférences alimentaires et votre objectif calorique.
+                        </p>
+                        <a href="{{ url_for('generer_planning') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-plus me-2"></i>Créer mon premier planning
+                        </a>
+                        <div class="mt-4">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Vos plannings seront générés automatiquement en fonction de vos préférences
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Conseils -->
+        {% if plannings %}
+            <div class="card-glass mt-4">
+                <div class="card-body p-4">
+                    <h6 class="mb-3"><i class="fas fa-tips me-2"></i>Conseils pour utiliser vos plannings</h6>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-utensils text-primary me-2 mt-1"></i>
+                                <div>
+                                    <small class="d-block fw-bold">Variété</small>
+                                    <small class="text-muted">Alterner entre différents plannings</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-sync-alt text-success me-2 mt-1"></i>
+                                <div>
+                                    <small class="d-block fw-bold">Adaptation</small>
+                                    <small class="text-muted">Ajustez selon votre ressenti</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-check-circle text-warning me-2 mt-1"></i>
+                                <div>
+                                    <small class="d-block fw-bold">Suivi</small>
+                                    <small class="text-muted">Notez vos progrès régulièrement</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-heart text-danger me-2 mt-1"></i>
+                                <div>
+                                    <small class="d-block fw-bold">Écoute</small>
+                                    <small class="text-muted">Écoutez votre corps</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Animation de progression
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion des modals
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.addEventListener('show.bs.modal', function() {
+                    // Réinitialiser les sélections
+                    const select = modal.querySelector('select');
+                    if (select) {
+                        select.selectedIndex = 0;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

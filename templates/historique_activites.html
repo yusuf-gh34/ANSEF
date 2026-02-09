@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ansef | Historique des Activités</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --primary-dark: #2667cc;
+            --primary-light: #5d9cff;
+            --secondary: #ff006e;
+            --accent: #8338ec;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #38b000;
+            --warning: #ff9e00;
+            --danger: #ff0054;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.15);
+            --gradient-primary: linear-gradient(135deg, #3a86ff 0%, #8338ec 100%);
+            --gradient-success: linear-gradient(135deg, #38b000 0%, #9ef01a 100%);
+            --gradient-warning: linear-gradient(135deg, #ff9e00 0%, #ff006e 100%);
+            --gradient-accent: linear-gradient(135deg, #8338ec 0%, #ff006e 100%);
+            --gradient-dark: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gradient-dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        /* Navigation moderne */
+        .navbar-modern {
+            background: rgba(26, 26, 46, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-modern .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-modern .nav-link {
+            color: var(--light) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-modern .nav-link:hover {
+            background: rgba(58, 134, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Main container */
+        .main-container {
+            padding-top: 100px;
+            padding-bottom: 50px;
+        }
+
+        /* Glass card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Stats cards */
+        .stats-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .stats-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-5px);
+        }
+
+        .stats-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Activity card */
+        .activity-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .activity-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .activity-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Progress bars */
+        .progress-bar-custom {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--gradient-success);
+        }
+
+        /* Badges */
+        .intensity-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .intensity-faible {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--primary-light);
+            border: 1px solid rgba(58, 134, 255, 0.3);
+        }
+
+        .intensity-moderate {
+            background: rgba(56, 176, 0, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(56, 176, 0, 0.3);
+        }
+
+        .intensity-elevee {
+            background: rgba(255, 158, 0, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(255, 158, 0, 0.3);
+        }
+
+        .intensity-tres-elevee {
+            background: rgba(255, 0, 84, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(255, 0, 84, 0.3);
+        }
+
+        /* Date header */
+        .date-header {
+            background: rgba(58, 134, 255, 0.1);
+            border-radius: 16px;
+            padding: 15px 25px;
+            margin: 25px 0 15px;
+            border-left: 4px solid var(--primary);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Buttons */
+        .btn-success-gradient {
+            background: var(--gradient-success);
+            border: none;
+            color: white;
+            padding: 14px 30px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(56, 176, 0, 0.3);
+        }
+
+        .btn-success-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(56, 176, 0, 0.4);
+            color: white;
+        }
+
+        .btn-primary-gradient {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(58, 134, 255, 0.3);
+        }
+
+        .btn-primary-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(58, 134, 255, 0.4);
+            color: white;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #3a86ff 0%, #8338ec 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0.7;
+        }
+
+        /* Dropdown menu */
+        .dropdown-menu-glass {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .dropdown-item-glass {
+            color: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin: 2px 10px;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item-glass:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--success), var(--primary));
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding-top: 80px;
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            .glass-card {
+                padding: 25px 20px;
+            }
+            
+            .activity-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+                margin-right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-modern fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-heartbeat me-2"></i>
+                Ansef
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars text-white"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item mx-2">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-home me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link active" href="{{ url_for('historique_activites') }}">
+                            <i class="fas fa-running me-1"></i>Activités
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link" href="{{ url_for('historique_repas') }}">
+                            <i class="fas fa-history me-1"></i>Historique
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link" href="{{ url_for('ajouter_activite') }}">
+                            <i class="fas fa-plus-circle me-1"></i>Nouvelle activité
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown mx-2">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar-sm me-2" style="width: 36px; height: 36px; background: var(--gradient-primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; box-shadow: 0 4px 10px rgba(58, 134, 255, 0.3);">
+                                {{ current_user.prenom[0] }}{{ current_user.nom[0] }}
+                            </div>
+                            {{ current_user.prenom }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-glass">
+                            <li><a class="dropdown-item-glass" href="#"><i class="fas fa-user me-2"></i>Profil</a></li>
+                            <li><a class="dropdown-item-glass" href="#"><i class="fas fa-cog me-2"></i>Paramètres</a></li>
+                            <li><hr class="dropdown-divider" style="border-color: rgba(255, 255, 255, 0.1);"></li>
+                            <li><a class="dropdown-item-glass text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="glass-card mb-4 fade-in" data-aos="fade-up" data-aos-delay="100" 
+                         style="border-left: 5px solid {% if category == 'danger' %}var(--danger){% else %}var(--success){% endif %};">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-{% if category == 'danger' %}exclamation-triangle{% else %}check-circle{% endif %} me-3" 
+                               style="color: {% if category == 'danger' %}var(--danger){% else %}var(--success){% endif %}; font-size: 1.5rem;"></i>
+                            <span class="fw-500">{{ message }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Header -->
+        <div class="row mb-4" data-aos="fade-up">
+            <div class="col-12">
+                <h1 class="display-6 fw-bold mb-3">
+                    <i class="fas fa-history me-2 text-primary"></i>
+                    Historique des Activités
+                </h1>
+                <p class="lead opacity-75">
+                    Consultez toutes vos activités enregistrées et vos progrès
+                </p>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="row mb-5" data-aos="fade-up" data-aos-delay="100">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-card">
+                    <i class="fas fa-fire stats-icon"></i>
+                    <h3 class="fw-bold">{{ "%.0f"|format(total_calories) }}</h3>
+                    <p class="opacity-75 mb-0">Calories brûlées</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-card">
+                    <i class="fas fa-clock stats-icon"></i>
+                    <h3 class="fw-bold">{{ total_minutes }}</h3>
+                    <p class="opacity-75 mb-0">Minutes d'activité</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-card">
+                    <i class="fas fa-dumbbell stats-icon"></i>
+                    <h3 class="fw-bold">{{ activites|length }}</h3>
+                    <p class="opacity-75 mb-0">Séances d'entraînement</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-card">
+                    <i class="fas fa-chart-line stats-icon"></i>
+                    <h3 class="fw-bold">
+                        {% if activites|length > 0 %}
+                            {{ "%.0f"|format(total_calories/activites|length) }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </h3>
+                    <p class="opacity-75 mb-0">Calories/séance (moy)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Distribution -->
+        {% if activites_par_type %}
+        <div class="glass-card mb-5" data-aos="fade-up" data-aos-delay="200">
+            <h4 class="fw-bold mb-4">
+                <i class="fas fa-chart-pie me-2 text-warning"></i>
+                Répartition par type d'activité
+            </h4>
+            
+            <div class="row">
+                {% for type, data in activites_par_type.items() %}
+                <div class="col-xl-4 col-lg-6 mb-4">
+                    <div class="d-flex align-items-center p-3" style="background: rgba(255, 255, 255, 0.05); border-radius: 16px;">
+                        {% if type == 'Course à pied' %}
+                            <div class="activity-icon" style="background: linear-gradient(135deg, rgba(56, 176, 0, 0.2) 0%, rgba(158, 240, 26, 0.2) 100%); color: var(--success);">
+                                <i class="fas fa-running"></i>
+                            </div>
+                        {% elif type == 'Marche rapide' %}
+                            <div class="activity-icon" style="background: linear-gradient(135deg, rgba(58, 134, 255, 0.2) 0%, rgba(131, 56, 236, 0.2) 100%); color: var(--primary);">
+                                <i class="fas fa-walking"></i>
+                            </div>
+                        {% elif type == 'Vélo' %}
+                            <div class="activity-icon" style="background: linear-gradient(135deg, rgba(255, 158, 0, 0.2) 0%, rgba(255, 0, 110, 0.2) 100%); color: var(--warning);">
+                                <i class="fas fa-bicycle"></i>
+                            </div>
+                        {% elif type == 'Natation' %}
+                            <div class="activity-icon" style="background: linear-gradient(135deg, rgba(58, 134, 255, 0.2) 0%, rgba(56, 176, 0, 0.2) 100%); color: var(--primary-light);">
+                                <i class="fas fa-swimmer"></i>
+                            </div>
+                        {% elif type == 'Musculation' %}
+                            <div class="activity-icon" style="background: linear-gradient(135deg, rgba(255, 0, 84, 0.2) 0%, rgba(131, 56, 236, 0.2) 100%); color: var(--danger);">
+                                <i class="fas fa-dumbbell"></i>
+                            </div>
+                        {% elif type == 'Yoga' %}
+                            <div class="activity-icon" style="background: linear-gradient(135deg, rgba(158, 240, 26, 0.2) 0%, rgba(56, 176, 0, 0.2) 100%); color: var(--success);">
+                                <i class="fas fa-spa"></i>
+                            </div>
+                        {% else %}
+                            <div class="activity-icon" style="background: linear-gradient(135deg, rgba(131, 56, 236, 0.2) 0%, rgba(58, 134, 255, 0.2) 100%); color: var(--accent);">
+                                <i class="fas fa-running"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold mb-0">{{ type }}</h6>
+                                <span class="fw-bold">{{ "%.0f"|format(data.total_calories) }} kcal</span>
+                            </div>
+                            
+                            <div class="progress-bar-custom mb-2">
+                                <div class="progress-fill" style="width: {% if total_calories > 0 %}{{ (data.total_calories/total_calories*100)|round|int }}{% else %}0{% endif %}%"></div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <small class="opacity-75">{{ data.count }} séance(s)</small>
+                                <small class="opacity-75">{{ data.total_minutes }} min</small>
+                                <small class="opacity-75">
+                                    {% if total_calories > 0 %}
+                                        {{ (data.total_calories/total_calories*100)|round|int }}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Activities List -->
+        {% if activites %}
+            {% set current_date = None %}
+            
+            {% for activite in activites %}
+                {% set activity_date = activite.date_activite.strftime('%d/%m/%Y') %}
+                
+                <!-- Date Header -->
+                {% if activity_date != current_date %}
+                    {% set current_date = activity_date %}
+                    <div class="date-header" data-aos="fade-up">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-calendar-day me-2"></i>
+                            {{ activity_date }}
+                        </h5>
+                    </div>
+                {% endif %}
+                
+                <!-- Activity Card -->
+                <div class="activity-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 50 }}">
+                    <div class="d-flex align-items-start">
+                        <!-- Activity Icon -->
+                        <div class="activity-icon" style="background: linear-gradient(135deg, rgba(56, 176, 0, 0.2) 0%, rgba(158, 240, 26, 0.2) 100%); color: var(--success);">
+                            {% if activite.type == 'Course à pied' %}
+                                <i class="fas fa-running"></i>
+                            {% elif activite.type == 'Marche rapide' %}
+                                <i class="fas fa-walking"></i>
+                            {% elif activite.type == 'Vélo' %}
+                                <i class="fas fa-bicycle"></i>
+                            {% elif activite.type == 'Natation' %}
+                                <i class="fas fa-swimmer"></i>
+                            {% elif activite.type == 'Musculation' %}
+                                <i class="fas fa-dumbbell"></i>
+                            {% elif activite.type == 'Yoga' %}
+                                <i class="fas fa-spa"></i>
+                            {% elif activite.type == 'Pilates' %}
+                                <i class="fas fa-user-circle"></i>
+                            {% elif activite.type == 'Aérobic' %}
+                                <i class="fas fa-heartbeat"></i>
+                            {% elif activite.type == 'Danse' %}
+                                <i class="fas fa-music"></i>
+                            {% elif activite.type == 'Football' %}
+                                <i class="fas fa-futbol"></i>
+                            {% elif activite.type == 'Basketball' %}
+                                <i class="fas fa-basketball-ball"></i>
+                            {% elif activite.type == 'Tennis' %}
+                                <i class="fas fa-table-tennis"></i>
+                            {% elif activite.type == 'Randonnée' %}
+                                <i class="fas fa-mountain"></i>
+                            {% elif activite.type == 'Escalade' %}
+                                <i class="fas fa-mountain"></i>
+                            {% elif activite.type == 'Boxe' %}
+                                <i class="fas fa-user-ninja"></i>
+                            {% else %}
+                                <i class="fas fa-running"></i>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Activity Details -->
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1">{{ activite.type }}</h5>
+                                    <div class="d-flex flex-wrap">
+                                        <span class="intensity-badge intensity-moderate">
+                                            <i class="far fa-clock me-1"></i>{{ activite.duree }} min
+                                        </span>
+                                        
+                                        {% set calories_per_min = activite.calories_brulees/activite.duree %}
+                                        {% if calories_per_min < 5 %}
+                                            <span class="intensity-badge intensity-faible">
+                                                <i class="fas fa-bolt me-1"></i>Faible
+                                            </span>
+                                        {% elif calories_per_min < 8 %}
+                                            <span class="intensity-badge intensity-moderate">
+                                                <i class="fas fa-bolt me-1"></i>Modérée
+                                            </span>
+                                        {% elif calories_per_min < 12 %}
+                                            <span class="intensity-badge intensity-elevee">
+                                                <i class="fas fa-bolt me-1"></i>Élevée
+                                            </span>
+                                        {% else %}
+                                            <span class="intensity-badge intensity-tres-elevee">
+                                                <i class="fas fa-bolt me-1"></i>Très élevée
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="text-end">
+                                    <div class="fw-bold fs-3 mb-1" style="background: linear-gradient(135deg, #ffffff 0%, #e0ffe0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                        {{ "%.0f"|format(activite.calories_brulees) }} kcal
+                                    </div>
+                                    <small class="opacity-75">
+                                        <i class="fas fa-clock me-1"></i>{{ activite.date_activite.strftime('%H:%M') }}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <!-- Calories per minute -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="opacity-75">
+                                    <i class="fas fa-fire me-1"></i>
+                                    {{ "%.1f"|format(activite.calories_brulees/activite.duree) }} kcal/min
+                                </small>
+                                
+                                <!-- Actions -->
+                                <div class="dropdown">
+                                    <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" 
+                                            style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white; border-radius: 10px; padding: 6px 12px;">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-glass">
+                                        <li>
+                                            <button class="dropdown-item-glass" onclick="shareActivity('{{ activite.type }}', {{ activite.duree }}, {{ activite.calories_brulees|int }})">
+                                                <i class="fas fa-share me-2"></i>Partager
+                                            </button>
+                                        </li>
+                                        <li><hr class="dropdown-divider" style="border-color: rgba(255, 255, 255, 0.1);"></li>
+                                        <li>
+                                            <a class="dropdown-item-glass text-danger" href="#">
+                                                <i class="fas fa-trash me-2"></i>Supprimer
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- Summary Card -->
+            <div class="glass-card mt-5" data-aos="fade-up">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-chart-bar me-2 text-info"></i>
+                    Résumé
+                </h4>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3" style="width: 50px; height: 50px; background: rgba(58, 134, 255, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-5">{{ activites|length }}</div>
+                                <div class="opacity-75">Activités enregistrées</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3" style="width: 50px; height: 50px; background: rgba(56, 176, 0, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--success);">
+                                <i class="fas fa-dumbbell"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-5">{{ "%.0f"|format(total_calories) }} kcal</div>
+                                <div class="opacity-75">Calories totales</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3" style="width: 50px; height: 50px; background: rgba(255, 158, 0, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--warning);">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-5">{{ total_minutes }} min</div>
+                                <div class="opacity-75">Temps total</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        {% else %}
+            <!-- Empty State -->
+            <div class="empty-state" data-aos="fade-up">
+                <i class="fas fa-running empty-state-icon"></i>
+                <h3 class="fw-bold mb-3">Aucune activité enregistrée</h3>
+                <p class="opacity-75 mb-4">
+                    Commencez par ajouter votre première activité physique pour suivre vos dépenses caloriques !
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('ajouter_activite') }}" class="btn btn-success-gradient">
+                        <i class="fas fa-plus me-2"></i>Ajouter ma première activité
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn" 
+                       style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white; padding: 14px 30px; border-radius: 14px; font-weight: 600;">
+                        <i class="fas fa-arrow-left me-2"></i>Retour au tableau de bord
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- Pagination -->
+        {% if activites|length >= 15 %}
+        <nav aria-label="Pagination des activités" class="mt-5" data-aos="fade-up">
+            <ul class="pagination justify-content-center">
+                <li class="page-item">
+                    <a class="page-link" href="#" 
+                       style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white; margin: 0 5px; border-radius: 10px;">
+                        <i class="fas fa-chevron-left me-1"></i>Précédent
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" 
+                       style="background: rgba(58, 134, 255, 0.2); border: 1px solid rgba(58, 134, 255, 0.3); color: white; margin: 0 5px; border-radius: 10px;">
+                        1
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" 
+                       style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white; margin: 0 5px; border-radius: 10px;">
+                        2
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" 
+                       style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white; margin: 0 5px; border-radius: 10px;">
+                        3
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" 
+                       style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white; margin: 0 5px; border-radius: 10px;">
+                        Suivant <i class="fas fa-chevron-right ms-1"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            mirror: false
+        });
+
+        // Fonction de partage
+        function shareActivity(type, duree, calories) {
+            const message = `🏃‍♂️ J'ai fait ${duree} minutes de ${type} et j'ai brûlé ${calories} calories! #Fitness #Ansef`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Mon activité physique - Ansef',
+                    text: message,
+                    url: window.location.href
+                }).then(() => {
+                    console.log('Contenu partagé avec succès');
+                }).catch((error) => {
+                    console.log('Erreur de partage:', error);
+                    copyToClipboard(message);
+                });
+            } else {
+                copyToClipboard(message);
+            }
+        }
+        
+        // Fonction pour copier dans le presse-papier
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Activité copiée dans le presse-papier! Vous pouvez maintenant la partager.');
+            }).catch(err => {
+                console.error('Erreur de copie:', err);
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Activité copiée dans le presse-papier!');
+            });
+        }
+        
+        // Animation pour les cartes
+        document.addEventListener('DOMContentLoaded', function() {
+            const activityCards = document.querySelectorAll('.activity-card');
+            activityCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+        
+        // Filtre rapide par type d'activité
+        function filterActivities(type) {
+            const cards = document.querySelectorAll('.activity-card');
+            
+            if (type === 'all') {
+                cards.forEach(card => card.style.display = 'flex');
+            } else {
+                cards.forEach(card => {
+                    const cardTitle = card.querySelector('h5').textContent;
+                    if (cardTitle.includes(type)) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
