@@ -155,7 +155,7 @@
             font-size: 0.9rem;
         }
 
-        .form-control {
+        .form-control, .form-select {
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
             color: white;
@@ -164,7 +164,12 @@
             transition: all 0.3s ease;
         }
 
-        .form-control:focus {
+        .form-select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .form-control:focus, .form-select:focus {
             background: rgba(255, 255, 255, 0.15);
             border-color: var(--primary);
             color: white;
@@ -187,6 +192,20 @@
         .btn-primary:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 25px rgba(58, 134, 255, 0.4);
+        }
+
+        .btn-outline-light {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
         }
 
         /* Stats cards */
@@ -305,6 +324,18 @@
         .imc-underweight {
             background: rgba(58, 134, 255, 0.2);
             color: #5d9cff;
+        }
+
+        /* Form errors */
+        .form-error {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .is-invalid {
+            border-color: #ff6b6b !important;
         }
 
         /* Custom scrollbar */
@@ -434,11 +465,11 @@
             <!-- Stats Grid -->
             <div class="stats-grid">
                 <div class="stat-item">
-                    <div class="stat-value">{{ user.poids_actuelle }} kg</div>
+                    <div class="stat-value">{{ "%.1f"|format(dernier_poids) if dernier_poids else "Non défini" }} kg</div>
                     <div class="stat-label">Poids actuel</div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-value">{{ user.objectif_poids }} kg</div>
+                    <div class="stat-value">{{ "%.1f"|format(user.objectif_poids) if user.objectif_poids else "Non défini" }} kg</div>
                     <div class="stat-label">Objectif</div>
                 </div>
                 <div class="stat-item">
@@ -475,9 +506,9 @@
                     </div>
                     {% endfor %}
                 {% else %}
-                    <div class="text-center py-4 text-muted">
-                        <i class="fas fa-weight fa-2x mb-3"></i>
-                        <p>Aucun suivi de poids enregistré</p>
+                    <div class="text-center py-4">
+                        <i class="fas fa-weight fa-2x mb-3" style="color: rgba(255,255,255,0.3);"></i>
+                        <p style="color: rgba(255,255,255,0.5);">Aucun suivi de poids enregistré</p>
                     </div>
                 {% endif %}
             </div>
@@ -491,13 +522,23 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label class="form-label">Nouveau poids (kg)</label>
-                                {{ form_maj_poids.poids(class="form-control") }}
+                                {{ form_maj_poids.poids(class="form-control" + (" is-invalid" if form_maj_poids.poids.errors else ""), placeholder="Ex: 68.5") }}
+                                {% if form_maj_poids.poids.errors %}
+                                    {% for error in form_maj_poids.poids.errors %}
+                                        <div class="form-error">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label class="form-label">Date de la pesée</label>
-                                {{ form_maj_poids.date_suivi(class="form-control") }}
+                                {{ form_maj_poids.date_suivi(class="form-control" + (" is-invalid" if form_maj_poids.date_suivi.errors else "")) }}
+                                {% if form_maj_poids.date_suivi.errors %}
+                                    {% for error in form_maj_poids.date_suivi.errors %}
+                                        <div class="form-error">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -519,33 +560,58 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label">Prénom</label>
-                            {{ form.prenom(class="form-control") }}
+                            {{ form.prenom(class="form-control" + (" is-invalid" if form.prenom.errors else "")) }}
+                            {% if form.prenom.errors %}
+                                {% for error in form.prenom.errors %}
+                                    <div class="form-error">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label">Nom</label>
-                            {{ form.nom(class="form-control") }}
+                            {{ form.nom(class="form-control" + (" is-invalid" if form.nom.errors else "")) }}
+                            {% if form.nom.errors %}
+                                {% for error in form.nom.errors %}
+                                    <div class="form-error">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
                         </div>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">Email</label>
-                    {{ form.email(class="form-control") }}
+                    {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else "")) }}
+                    {% if form.email.errors %}
+                        {% for error in form.email.errors %}
+                            <div class="form-error">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
                 </div>
 
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label">Date de naissance</label>
-                            {{ form.date_naissance(class="form-control") }}
+                            {{ form.date_naissance(class="form-control" + (" is-invalid" if form.date_naissance.errors else "")) }}
+                            {% if form.date_naissance.errors %}
+                                {% for error in form.date_naissance.errors %}
+                                    <div class="form-error">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label">Sexe</label>
-                            {{ form.sexe(class="form-control") }}
+                            {{ form.sexe(class="form-select" + (" is-invalid" if form.sexe.errors else "")) }}
+                            {% if form.sexe.errors %}
+                                {% for error in form.sexe.errors %}
+                                    <div class="form-error">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -554,30 +620,35 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label">Taille (cm)</label>
-                            {{ form.taille(class="form-control") }}
+                            {{ form.taille(class="form-control" + (" is-invalid" if form.taille.errors else "")) }}
+                            {% if form.taille.errors %}
+                                {% for error in form.taille.errors %}
+                                    <div class="form-error">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label class="form-label">Poids actuel (kg)</label>
-                            {{ form.poids_actuelle(class="form-control") }}
+                            <label class="form-label">Objectif de poids (kg)</label>
+                            {{ form.objectif_poids(class="form-control" + (" is-invalid" if form.objectif_poids.errors else "")) }}
+                            {% if form.objectif_poids.errors %}
+                                {% for error in form.objectif_poids.errors %}
+                                    <div class="form-error">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
                         </div>
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="form-label">Objectif de poids (kg)</label>
-                            {{ form.objectif_poids(class="form-control") }}
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="form-label">Niveau d'activité</label>
-                            {{ form.niveau_activite(class="form-control") }}
-                        </div>
-                    </div>
+                <div class="form-group">
+                    <label class="form-label">Niveau d'activité</label>
+                    {{ form.niveau_activite(class="form-select" + (" is-invalid" if form.niveau_activite.errors else "")) }}
+                    {% if form.niveau_activite.errors %}
+                        {% for error in form.niveau_activite.errors %}
+                            <div class="form-error">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mt-4">
@@ -609,14 +680,11 @@
                 
                 <div class="mt-4">
                     <div class="progress" style="height: 20px; border-radius: 10px; background: rgba(255, 255, 255, 0.1);">
-                        <div class="progress-bar bg-success" role="progressbar" 
-                             style="width: 20%;">18.5</div>
-                        <div class="progress-bar bg-warning" role="progressbar" 
-                             style="width: 20%;">25</div>
-                        <div class="progress-bar bg-danger" role="progressbar" 
-                             style="width: 20%;">30</div>
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 20%;">18.5</div>
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: 20%;">25</div>
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: 20%;">30</div>
                     </div>
-                    <div class="d-flex justify-content-between mt-2 text-muted small">
+                    <div class="d-flex justify-content-between mt-2 small" style="color: rgba(255,255,255,0.5);">
                         <span>Insuffisance</span>
                         <span>Normal</span>
                         <span>Surpoids</span>
@@ -653,17 +721,30 @@
                 }
             });
 
-            // Form submission confirmation
+            // Debug: Log form submission
             const forms = document.querySelectorAll('form');
             forms.forEach(form => {
                 form.addEventListener('submit', function(e) {
+                    console.log('Form submitted:', form.action);
+                    console.log('Button clicked:', e.submitter ? e.submitter.name : 'unknown');
+                    
+                    // Validate form
                     if (form.checkValidity() === false) {
                         e.preventDefault();
                         e.stopPropagation();
+                        console.log('Form validation failed');
                     }
+                    
                     form.classList.add('was-validated');
                 });
             });
+
+            // Auto-fill today's date for weight update if empty
+            const weightDateInput = document.querySelector('input[name="date_suivi"]');
+            if (weightDateInput && !weightDateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                weightDateInput.value = today;
+            }
         });
     </script>
 </body>

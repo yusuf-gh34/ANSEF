@@ -29,7 +29,6 @@ class Utilisateur(UserMixin, db.Model):
     date_naissance = db.Column(db.Date)
     sexe = db.Column(db.Enum('Homme', 'Femme'))
     taille = db.Column(db.Float)
-    poids_actuelle = db.Column(db.Float)
     objectif_poids = db.Column(db.Float)
     niveau_activite = db.Column(db.String(50))
     email = db.Column(db.String(150), unique=True, nullable=False)
@@ -293,7 +292,7 @@ class ModifierProfilForm(FlaskForm):
     prenom = StringField('Prénom', validators=[InputRequired(), Length(min=2, max=100)])
     email = StringField('Email', validators=[InputRequired(), Email()])
     date_naissance = DateField('Date de naissance', 
-                               format='%Y-%m-d',
+                               format='%Y-%m-%d',
                                validators=[InputRequired()],
                                render_kw={"placeholder": "AAAA-MM-JJ"})
     sexe = SelectField('Sexe', 
@@ -426,6 +425,14 @@ class GenererPlanningForm(FlaskForm):
 def load_user(user_id):
     return Utilisateur.query.get(int(user_id))
 
+# Fonction utilitaire pour obtenir le dernier poids
+def obtenir_dernier_poids(utilisateur_id):
+    """Récupère le dernier poids enregistré dans suivi_poids"""
+    dernier_suivi = SuiviPoids.query.filter_by(utilisateur_id=utilisateur_id)\
+                                    .order_by(SuiviPoids.date_suivi.desc())\
+                                    .first()
+    return dernier_suivi.poids if dernier_suivi else None
+
 def calculer_age(date_naissance):
     """Calcule l'âge à partir de la date de naissance"""
     if date_naissance:
@@ -435,15 +442,21 @@ def calculer_age(date_naissance):
 
 def calculer_bmr(utilisateur):
     """Calcule le métabolisme de base (BMR) avec la formule de Mifflin-St Jeor"""
-    if not all([utilisateur.sexe, utilisateur.poids_actuelle, utilisateur.taille, utilisateur.date_naissance]):
+    # Récupérer le dernier poids
+    dernier_poids = obtenir_dernier_poids(utilisateur.id)
+    
+    if not dernier_poids:
+        dernier_poids = utilisateur.poids_actuelle
+    
+    if not all([utilisateur.sexe, dernier_poids, utilisateur.taille, utilisateur.date_naissance]):
         return None
     
     age = calculer_age(utilisateur.date_naissance)
     
     if utilisateur.sexe == 'Homme':
-        bmr = 10 * utilisateur.poids_actuelle + 6.25 * utilisateur.taille - 5 * age + 5
+        bmr = 10 * dernier_poids + 6.25 * utilisateur.taille - 5 * age + 5
     else:
-        bmr = 10 * utilisateur.poids_actuelle + 6.25 * utilisateur.taille - 5 * age - 161
+        bmr = 10 * dernier_poids + 6.25 * utilisateur.taille - 5 * age - 161
     
     return bmr
 
@@ -474,11 +487,15 @@ def calculer_objectif_calorique(utilisateur):
         return utilisateur.objectif_calorique
     
     tdee = calculer_tdee(utilisateur)
+    dernier_poids = obtenir_dernier_poids(utilisateur.id)
     
-    if not tdee or not utilisateur.objectif_poids or not utilisateur.poids_actuelle:
+    if not dernier_poids:
+        dernier_poids = utilisateur.poids_actuelle
+    
+    if not tdee or not utilisateur.objectif_poids or not dernier_poids:
         return None
     
-    difference_poids = utilisateur.poids_actuelle - utilisateur.objectif_poids
+    difference_poids = dernier_poids - utilisateur.objectif_poids
     
     if difference_poids > 2:
         objectif = tdee - 500
@@ -804,15 +821,10 @@ def completer_profil():
             current_user.date_naissance = form.date_naissance.data
             current_user.sexe = form.sexe.data
             current_user.taille = form.taille.data
-            current_user.poids_actuelle = form.poids_actuelle.data
+            current_user.poids_actuelle = form.poids_actuelle.data  # Gardé pour historique
             current_user.objectif_poids = form.objectif_poids.data
             current_user.niveau_activite = form.niveau_activite.data
             current_user.profil_complet = True
-            
-            # Calculer et enregistrer l'objectif calorique
-            objectif_calorique = calculer_objectif_calorique(current_user)
-            if objectif_calorique:
-                current_user.objectif_calorique = objectif_calorique
             
             # Ajouter un suivi de poids initial
             suivi_poids = SuiviPoids(
@@ -821,6 +833,11 @@ def completer_profil():
                 utilisateur_id=current_user.id
             )
             db.session.add(suivi_poids)
+            
+            # Calculer et enregistrer l'objectif calorique
+            objectif_calorique = calculer_objectif_calorique(current_user)
+            if objectif_calorique:
+                current_user.objectif_calorique = objectif_calorique
             
             db.session.commit()
             flash('Profil complété avec succès!', 'success')
@@ -840,10 +857,16 @@ def profil():
     if not current_user.profil_complet:
         return redirect(url_for('completer_profil'))
     
+    # Initialiser les formulaires
     form = ModifierProfilForm()
     form_maj_poids = MettreAJourPoidsForm()
     
-    # Pré-remplir le formulaire avec les données actuelles
+    # Récupérer le dernier poids pour l'affichage
+    dernier_poids = obtenir_dernier_poids(current_user.id)
+    if not dernier_poids:
+        dernier_poids = current_user.poids_actuelle
+    
+    # Pré-remplir le formulaire avec les données actuelles (GET seulement)
     if request.method == 'GET':
         form.nom.data = current_user.nom
         form.prenom.data = current_user.prenom
@@ -851,89 +874,102 @@ def profil():
         form.date_naissance.data = current_user.date_naissance
         form.sexe.data = current_user.sexe
         form.taille.data = current_user.taille
-        form.poids_actuelle.data = current_user.poids_actuelle
+        form.poids_actuelle.data = dernier_poids  # Afficher le dernier poids
         form.objectif_poids.data = current_user.objectif_poids
         form.niveau_activite.data = current_user.niveau_activite
     
-    # Traitement de la modification du profil
-    if form.validate_on_submit() and 'submit' in request.form:
-        try:
-            # Vérifier si l'email a changé et s'il est déjà utilisé
-            if form.email.data != current_user.email:
-                existing_user = Utilisateur.query.filter_by(email=form.email.data).first()
-                if existing_user and existing_user.id != current_user.id:
-                    flash('Cet email est déjà utilisé par un autre compte.', 'danger')
-                    return redirect(url_for('profil'))
-            
-            # Mettre à jour les informations de l'utilisateur
-            current_user.nom = form.nom.data
-            current_user.prenom = form.prenom.data
-            current_user.email = form.email.data
-            current_user.date_naissance = form.date_naissance.data
-            current_user.sexe = form.sexe.data
-            current_user.taille = form.taille.data
-            current_user.objectif_poids = form.objectif_poids.data
-            current_user.niveau_activite = form.niveau_activite.data
-            
-            # Recalculer et mettre à jour l'objectif calorique
-            objectif_calorique = calculer_objectif_calorique(current_user)
-            if objectif_calorique:
-                current_user.objectif_calorique = objectif_calorique
-            
-            # Vérifier si le poids a changé
-            if form.poids_actuelle.data != current_user.poids_actuelle:
-                # Enregistrer l'ancien poids dans le suivi
-                suivi_poids = SuiviPoids(
-                    date_suivi=date.today(),
-                    poids=form.poids_actuelle.data,
-                    utilisateur_id=current_user.id
-                )
-                db.session.add(suivi_poids)
-                current_user.poids_actuelle = form.poids_actuelle.data
-            
-            db.session.commit()
-            flash('Profil mis à jour avec succès!', 'success')
-            return redirect(url_for('profil'))
-            
-        except Exception as e:
-            db.session.rollback()
-            flash(f'Une erreur est survenue: {str(e)}', 'danger')
-            print(f"Erreur lors de la mise à jour du profil: {e}")
-    
-    # Traitement de la mise à jour du poids uniquement
-    if form_maj_poids.validate_on_submit() and 'submit_poids' in request.form:
-        try:
-            nouveau_poids = form_maj_poids.poids.data
-            
-            # Vérifier si le poids a changé de manière significative (au moins 0.1 kg)
-            if abs(nouveau_poids - current_user.poids_actuelle) >= 0.1:
-                # Ajouter un suivi de poids
-                suivi_poids = SuiviPoids(
-                    date_suivi=form_maj_poids.date_suivi.data,
-                    poids=nouveau_poids,
-                    utilisateur_id=current_user.id
-                )
-                db.session.add(suivi_poids)
+    # DÉBUT - Traitement du formulaire de modification du profil
+    if request.method == 'POST' and 'submit' in request.form:
+        print("=== DÉBUT TRAITEMENT MODIFICATION PROFIL ===")
+        print("Données reçues:", request.form)
+        
+        # Valider le formulaire
+        if not form.validate():
+            print("Erreurs de validation:", form.errors)
+            flash('Veuillez corriger les erreurs dans le formulaire.', 'danger')
+        else:
+            try:
+                # Vérifier si l'email a changé et s'il est déjà utilisé
+                if form.email.data != current_user.email:
+                    existing_user = Utilisateur.query.filter_by(email=form.email.data).first()
+                    if existing_user and existing_user.id != current_user.id:
+                        flash('Cet email est déjà utilisé par un autre compte.', 'danger')
+                        return redirect(url_for('profil'))
                 
-                # Mettre à jour le poids actuel
-                current_user.poids_actuelle = nouveau_poids
+                # Mettre à jour les informations de l'utilisateur (sauf le poids)
+                current_user.nom = form.nom.data
+                current_user.prenom = form.prenom.data
+                current_user.email = form.email.data
+                current_user.date_naissance = form.date_naissance.data
+                current_user.sexe = form.sexe.data
+                current_user.taille = form.taille.data
+                current_user.objectif_poids = form.objectif_poids.data
+                current_user.niveau_activite = form.niveau_activite.data
                 
-                # Recalculer et mettre à jour l'objectif calorique
+                # Ne pas mettre à jour poids_actuelle ici
+                # Le poids est géré uniquement via le formulaire de mise à jour du poids
+                
+                # Recalculer l'objectif calorique
                 objectif_calorique = calculer_objectif_calorique(current_user)
                 if objectif_calorique:
                     current_user.objectif_calorique = objectif_calorique
                 
+                # Sauvegarder les changements
                 db.session.commit()
-                flash(f'Poids mis à jour: {nouveau_poids} kg', 'success')
-            else:
-                flash('Le nouveau poids est identique ou trop proche du poids actuel.', 'info')
-            
-            return redirect(url_for('profil'))
-            
-        except Exception as e:
-            db.session.rollback()
-            flash(f'Une erreur est survenue: {str(e)}', 'danger')
-            print(f"Erreur lors de la mise à jour du poids: {e}")
+                print("Profil mis à jour avec succès!")
+                flash('Profil mis à jour avec succès!', 'success')
+                
+                # Rediriger pour éviter la soumission multiple
+                return redirect(url_for('profil'))
+                
+            except Exception as e:
+                db.session.rollback()
+                error_msg = f'Erreur lors de la mise à jour: {str(e)}'
+                print(error_msg)
+                flash(error_msg, 'danger')
+        print("=== FIN TRAITEMENT MODIFICATION PROFIL ===")
+    
+    # DÉBUT - Traitement du formulaire de mise à jour du poids uniquement
+    elif request.method == 'POST' and 'submit_poids' in request.form:
+        print("=== DÉBUT TRAITEMENT MAJ POIDS ===")
+        if form_maj_poids.validate_on_submit():
+            try:
+                nouveau_poids = form_maj_poids.poids.data
+                date_suivi = form_maj_poids.date_suivi.data
+                
+                # Vérifier si le poids a changé de manière significative
+                if abs(nouveau_poids - dernier_poids) >= 0.1:
+                    # Ajouter un suivi de poids
+                    suivi_poids = SuiviPoids(
+                        date_suivi=date_suivi,
+                        poids=nouveau_poids,
+                        utilisateur_id=current_user.id
+                    )
+                    db.session.add(suivi_poids)
+                    
+                    # Mettre à jour poids_actuelle pour garder une trace
+                    # mais ce n'est plus utilisé comme source principale
+                    current_user.poids_actuelle = nouveau_poids
+                    
+                    # Recalculer l'objectif calorique
+                    objectif_calorique = calculer_objectif_calorique(current_user)
+                    if objectif_calorique:
+                        current_user.objectif_calorique = objectif_calorique
+                    
+                    db.session.commit()
+                    flash(f'Poids mis à jour: {nouveau_poids} kg (ajouté à l\'historique)', 'success')
+                else:
+                    flash('Le nouveau poids est identique ou trop proche du poids actuel.', 'info')
+                
+                return redirect(url_for('profil'))
+                
+            except Exception as e:
+                db.session.rollback()
+                flash(f'Erreur lors de la mise à jour du poids: {str(e)}', 'danger')
+        else:
+            print("Erreurs de validation poids:", form_maj_poids.errors)
+            flash('Veuillez corriger les erreurs dans le formulaire de poids.', 'danger')
+        print("=== FIN TRAITEMENT MAJ POIDS ===")
     
     # Récupérer l'historique des poids
     historique_poids = SuiviPoids.query.filter_by(utilisateur_id=current_user.id)\
@@ -941,29 +977,14 @@ def profil():
                                       .limit(20)\
                                       .all()
     
-    # Calculer les statistiques de poids
-    stats_poids = {}
-    if historique_poids:
-        # Poids initial (le plus ancien)
-        stats_poids['poids_initial'] = historique_poids[-1].poids
-        
-        # Variation depuis le début
-        stats_poids['variation_totale'] = current_user.poids_actuelle - stats_poids['poids_initial']
-        
-        # Tendance récente (7 derniers jours)
-        date_limite = date.today() - timedelta(days=7)
-        poids_recent = [p for p in historique_poids if p.date_suivi >= date_limite]
-        if len(poids_recent) >= 2:
-            stats_poids['variation_7jours'] = current_user.poids_actuelle - poids_recent[-1].poids
-    
     # Calculer l'âge
-    age = calculer_age(current_user.date_naissance)
+    age = calculer_age(current_user.date_naissance) if current_user.date_naissance else None
     
-    # Calculer l'IMC
+    # Calculer l'IMC avec le dernier poids
     imc = None
-    if current_user.taille and current_user.poids_actuelle:
+    if current_user.taille and dernier_poids:
         taille_m = current_user.taille / 100
-        imc = current_user.poids_actuelle / (taille_m * taille_m)
+        imc = dernier_poids / (taille_m * taille_m)
     
     return render_template('profil.html',
                          form=form,
@@ -972,12 +993,19 @@ def profil():
                          age=age,
                          imc=imc,
                          historique_poids=historique_poids,
-                         stats_poids=stats_poids)# Route pour les statistiques avec graphiques
+                         stats_poids={},
+                         dernier_poids=dernier_poids)
+
 @app.route('/statistiques')
 @login_required
 def statistiques():
     if not current_user.profil_complet:
         return redirect(url_for('completer_profil'))
+    
+    # Récupérer le dernier poids
+    dernier_poids = obtenir_dernier_poids(current_user.id)
+    if not dernier_poids:
+        dernier_poids = current_user.poids_actuelle
     
     # Récupérer les données de poids sur les 30 derniers jours
     date_limite = date.today() - timedelta(days=30)
@@ -1055,7 +1083,7 @@ def statistiques():
     
     # Variation de poids ce mois-ci
     variation_poids_mois = 0
-    abs_variation_poids_mois = 0  # Nouvelle variable pour la valeur absolue
+    abs_variation_poids_mois = 0
     
     # Récupérer le premier poids du mois
     poids_debut_mois = db.session.query(SuiviPoids.poids)\
@@ -1064,8 +1092,8 @@ def statistiques():
                                  .order_by(SuiviPoids.date_suivi)\
                                  .first()
     
-    if poids_debut_mois and current_user.poids_actuelle:
-        variation_poids_mois = current_user.poids_actuelle - poids_debut_mois[0]
+    if poids_debut_mois and dernier_poids:
+        variation_poids_mois = dernier_poids - poids_debut_mois[0]
         abs_variation_poids_mois = abs(variation_poids_mois)
     
     # Données pour graphiques circulaires (macronutriments)
@@ -1102,24 +1130,23 @@ def statistiques():
     
     # Calculer le reste à perdre/prendre
     reste_poids = 0
-    if current_user.poids_actuelle and current_user.objectif_poids:
-        reste_poids = current_user.poids_actuelle - current_user.objectif_poids
+    if dernier_poids and current_user.objectif_poids:
+        reste_poids = dernier_poids - current_user.objectif_poids
     
     # Calculer le pourcentage de progression
     progression_pourcentage = 0
-    if current_user.poids_actuelle and current_user.objectif_poids:
-        if current_user.poids_actuelle > current_user.objectif_poids:
+    if dernier_poids and current_user.objectif_poids:
+        if dernier_poids > current_user.objectif_poids:
             # Cas perte de poids
-            poids_depart = max(current_user.poids_actuelle, current_user.poids_actuelle + 5)
+            poids_depart = max(dernier_poids, dernier_poids + 5)
             poids_a_perdre = poids_depart - current_user.objectif_poids
-            poids_perdu = poids_depart - current_user.poids_actuelle
+            poids_perdu = poids_depart - dernier_poids
             
             if poids_a_perdre > 0:
                 progression_pourcentage = min(100, max(0, (poids_perdu / poids_a_perdre) * 100))
             else:
                 progression_pourcentage = 100
         else:
-            # Cas prise de poids
             progression_pourcentage = 0
     
     return render_template('statistiques.html',
@@ -1137,10 +1164,10 @@ def statistiques():
                          calories_activites_mois=calories_activites_mois,
                          nb_repas_mois=nb_repas_mois,
                          variation_poids_mois=variation_poids_mois,
-                         abs_variation_poids_mois=abs_variation_poids_mois,  # Ajouté
-                         reste_poids=reste_poids,  # Ajouté
-                         progression_pourcentage=progression_pourcentage,  # Ajouté
-                         poids_actuelle=current_user.poids_actuelle,
+                         abs_variation_poids_mois=abs_variation_poids_mois,
+                         reste_poids=reste_poids,
+                         progression_pourcentage=progression_pourcentage,
+                         poids_actuelle=dernier_poids,
                          objectif_poids=current_user.objectif_poids)
 
 # Route pour ajouter un repas
@@ -1445,19 +1472,20 @@ def ajouter_activite():
         return redirect(url_for('completer_profil'))
     
     form = ActiviteForm()
+    dernier_poids = obtenir_dernier_poids(current_user.id)
     
     if request.method == 'POST' and form.validate():
         try:
             # Vérifier que l'utilisateur a un poids
-            if not current_user.poids_actuelle:
-                flash('Veuillez compléter votre profil avec votre poids actuel d\'abord.', 'warning')
-                return redirect(url_for('completer_profil'))
+            if not dernier_poids:
+                flash('Veuillez d\'abord enregistrer votre poids actuel.', 'warning')
+                return redirect(url_for('profil'))
             
-            # Calculer les calories brûlées
+            # Calculer les calories brûlées avec le dernier poids
             calories_par_minute = calculer_calories_activite(
                 form.type_activite.data, 
                 form.intensite.data,
-                current_user.poids_actuelle
+                dernier_poids
             )
             
             calories_brulees = calories_par_minute * form.duree.data
@@ -1661,11 +1689,16 @@ def voir_planning(planning_id):
                              .all()
     
     planning_details = []
+    repas_planning_objects = {}  # Dictionnaire pour stocker les objets RepasPlanning
+    
     for jour in jours:
         repas_list = []
         repas_jour = RepasPlanning.query.filter_by(jour_id=jour.idjour)\
                                        .order_by(RepasPlanning.ordre)\
                                        .all()
+        
+        # Stocker les objets RepasPlanning pour ce jour
+        repas_planning_objects[jour.numero_jour] = repas_jour
         
         for repas in repas_jour:
             aliments_list = []
@@ -1697,6 +1730,7 @@ def voir_planning(planning_id):
     return render_template('voir_planning.html', 
                          planning=planning, 
                          planning_details=planning_details,
+                         repas_planning_objects=repas_planning_objects,  # Passer les objets au template
                          user=current_user,
                          timedelta=timedelta)
 
@@ -1881,6 +1915,229 @@ def supprimer_planning(planning_id):
     
     return redirect(url_for('mes_plannings'))
 
+@app.route('/planning/<int:planning_id>/modifier-repas/<int:repas_planning_id>', methods=['GET', 'POST'])
+@login_required
+def modifier_repas_planning(planning_id, repas_planning_id):
+    """Modifier un repas spécifique dans un planning"""
+    if not current_user.profil_complet:
+        return redirect(url_for('completer_profil'))
+    
+    planning = PlanningRepas.query.get_or_404(planning_id)
+    
+    if planning.utilisateur_id != current_user.id:
+        flash('Accès non autorisé.', 'danger')
+        return redirect(url_for('mes_plannings'))
+    
+    repas_planning = RepasPlanning.query.get_or_404(repas_planning_id)
+    
+    # Vérifier que le repas appartient bien au planning
+    jour = JourPlanning.query.get(repas_planning.jour_id)
+    if jour.planning_id != planning_id:
+        flash('Accès non autorisé.', 'danger')
+        return redirect(url_for('voir_planning', planning_id=planning_id))
+    
+    # Récupérer les aliments du repas
+    aliments_repas = AlimentPlanning.query.filter_by(repas_planning_id=repas_planning_id).all()
+    
+    # Récupérer les aliments disponibles pour la recherche
+    aliments_disponibles = Aliment.query.limit(50).all()
+    
+    if request.method == 'POST':
+        try:
+            # Récupérer les données du formulaire
+            aliments_ids = request.form.getlist('aliment_id[]')
+            quantites = request.form.getlist('quantite[]')
+            supprimer_ids = request.form.getlist('supprimer_id[]')
+            
+            # Supprimer les aliments marqués pour suppression
+            if supprimer_ids:
+                for aliment_planning_id in supprimer_ids:
+                    if aliment_planning_id:
+                        aliment_suppr = AlimentPlanning.query.get(aliment_planning_id)
+                        if aliment_suppr and aliment_suppr.repas_planning_id == repas_planning_id:
+                            db.session.delete(aliment_suppr)
+            
+            # Mettre à jour ou ajouter les aliments
+            total_calories = 0
+            
+            # Créer un dictionnaire pour stocker les IDs des aliments existants
+            aliments_existants = {}
+            for i in range(len(aliments_ids)):
+                # Récupérer l'ID de l'aliment planning depuis les champs du formulaire
+                aliment_planning_id = request.form.get(f'aliment_planning_id_{i}')
+                
+                if aliment_planning_id and aliment_planning_id != 'new' and aliment_planning_id != 'None':
+                    aliments_existants[i] = int(aliment_planning_id)
+            
+            # Traiter chaque aliment
+            for i in range(len(aliments_ids)):
+                if aliments_ids[i] and quantites[i]:
+                    aliment_id = int(aliments_ids[i])
+                    quantite = float(quantites[i])
+                    
+                    # Vérifier si c'est un aliment existant dans ce repas
+                    aliment_planning_id = request.form.get(f'aliment_planning_id_{i}')
+                    
+                    if aliment_planning_id and aliment_planning_id != 'new' and aliment_planning_id != 'None':
+                        # Mettre à jour un aliment existant
+                        aliment_planning = AlimentPlanning.query.get(int(aliment_planning_id))
+                        if aliment_planning and aliment_planning.repas_planning_id == repas_planning_id:
+                            # Vérifier si l'aliment a changé
+                            if aliment_planning.aliment_id != aliment_id:
+                                # Créer un nouvel aliment et supprimer l'ancien
+                                aliment = Aliment.query.get(aliment_id)
+                                if aliment:
+                                    nouveau_aliment_planning = AlimentPlanning(
+                                        repas_planning_id=repas_planning_id,
+                                        aliment_id=aliment_id,
+                                        quantite=quantite,
+                                        calories=(aliment.calories * quantite) / 100
+                                    )
+                                    db.session.add(nouveau_aliment_planning)
+                                    db.session.delete(aliment_planning)
+                            else:
+                                # Mettre à jour la quantité
+                                aliment = Aliment.query.get(aliment_id)
+                                aliment_planning.quantite = quantite
+                                aliment_planning.calories = (aliment.calories * quantite) / 100
+                    else:
+                        # Ajouter un nouvel aliment
+                        aliment = Aliment.query.get(aliment_id)
+                        if aliment:
+                            nouvel_aliment = AlimentPlanning(
+                                repas_planning_id=repas_planning_id,
+                                aliment_id=aliment_id,
+                                quantite=quantite,
+                                calories=(aliment.calories * quantite) / 100
+                            )
+                            db.session.add(nouvel_aliment)
+            
+            # Recalculer le total des calories du repas
+            aliments_maj = AlimentPlanning.query.filter_by(repas_planning_id=repas_planning_id).all()
+            total_calories = sum(a.calories for a in aliments_maj)
+            repas_planning.total_calories = total_calories
+            
+            # Recalculer le total des calories du jour
+            jour.total_calories = sum(r.total_calories for r in jour.repas)
+            
+            db.session.commit()
+            flash('Repas modifié avec succès!', 'success')
+            return redirect(url_for('voir_planning', planning_id=planning_id))
+            
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Erreur lors de la modification: {str(e)}', 'danger')
+            print(f"Erreur détaillée: {e}")  # Pour le débogage
+    
+    return render_template('modifier_repas_planning.html',
+                         planning=planning,
+                         repas=repas_planning,
+                         aliments_repas=aliments_repas,
+                         aliments_disponibles=aliments_disponibles,
+                         user=current_user)
+
+@app.route('/planning/<int:planning_id>/ajouter-aliment-repas/<int:repas_planning_id>', methods=['POST'])
+@login_required
+def ajouter_aliment_repas_planning(planning_id, repas_planning_id):
+    """Ajouter un aliment à un repas existant"""
+    if not current_user.profil_complet:
+        return redirect(url_for('completer_profil'))
+    
+    planning = PlanningRepas.query.get_or_404(planning_id)
+    
+    if planning.utilisateur_id != current_user.id:
+        return jsonify({'success': False, 'error': 'Accès non autorisé'}), 403
+    
+    repas_planning = RepasPlanning.query.get_or_404(repas_planning_id)
+    
+    # Vérifier que le repas appartient bien au planning
+    jour = JourPlanning.query.get(repas_planning.jour_id)
+    if jour.planning_id != planning_id:
+        return jsonify({'success': False, 'error': 'Accès non autorisé'}), 403
+    
+    data = request.get_json()
+    aliment_id = data.get('aliment_id')
+    quantite = data.get('quantite')
+    
+    if not aliment_id or not quantite:
+        return jsonify({'success': False, 'error': 'Données manquantes'}), 400
+    
+    try:
+        aliment = Aliment.query.get(aliment_id)
+        if not aliment:
+            return jsonify({'success': False, 'error': 'Aliment non trouvé'}), 404
+        
+        # Calculer les calories
+        calories = (aliment.calories * quantite) / 100
+        
+        # Créer le nouvel aliment
+        nouvel_aliment = AlimentPlanning(
+            repas_planning_id=repas_planning_id,
+            aliment_id=aliment_id,
+            quantite=quantite,
+            calories=calories
+        )
+        db.session.add(nouvel_aliment)
+        db.session.flush()
+        
+        # Mettre à jour les totaux
+        repas_planning.total_calories += calories
+        jour.total_calories += calories
+        
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'aliment': {
+                'id': nouvel_aliment.idaliment_planning,
+                'nom': aliment.nom,
+                'quantite': quantite,
+                'calories': calories
+            }
+        })
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/planning/<int:planning_id>/supprimer-aliment/<int:aliment_planning_id>', methods=['POST'])
+@login_required
+def supprimer_aliment_planning(planning_id, aliment_planning_id):
+    """Supprimer un aliment d'un repas"""
+    if not current_user.profil_complet:
+        return redirect(url_for('completer_profil'))
+    
+    planning = PlanningRepas.query.get_or_404(planning_id)
+    
+    if planning.utilisateur_id != current_user.id:
+        return jsonify({'success': False, 'error': 'Accès non autorisé'}), 403
+    
+    aliment_planning = AlimentPlanning.query.get_or_404(aliment_planning_id)
+    repas_planning = RepasPlanning.query.get(aliment_planning.repas_planning_id)
+    jour = JourPlanning.query.get(repas_planning.jour_id)
+    
+    if jour.planning_id != planning_id:
+        return jsonify({'success': False, 'error': 'Accès non autorisé'}), 403
+    
+    try:
+        # Sauvegarder les calories avant suppression
+        calories_supprimees = aliment_planning.calories
+        
+        # Supprimer l'aliment
+        db.session.delete(aliment_planning)
+        
+        # Mettre à jour les totaux
+        repas_planning.total_calories -= calories_supprimees
+        jour.total_calories -= calories_supprimees
+        
+        db.session.commit()
+        
+        return jsonify({'success': True})
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 # Tableau de bord
 @app.route('/dashboard')
 @login_required
@@ -1888,6 +2145,11 @@ def dashboard():
     # Vérifier si le profil est complet
     if not current_user.profil_complet:
         return redirect(url_for('completer_profil'))
+    
+    # Récupérer le dernier poids
+    dernier_poids = obtenir_dernier_poids(current_user.id)
+    if not dernier_poids:
+        dernier_poids = current_user.poids_actuelle
     
     # Calculer l'âge
     age = calculer_age(current_user.date_naissance)
@@ -1954,7 +2216,8 @@ def dashboard():
                              'calories_consommees': calories_repas_aujourdhui,
                              'calories_brulees': calories_activites_aujourdhui
                          },
-                         solde_calorique=solde_calorique)
+                         solde_calorique=solde_calorique,
+                         dernier_poids=dernier_poids)
 
 # Route pour afficher les détails de calcul des calories
 @app.route('/details-calories')

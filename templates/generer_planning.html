@@ -91,15 +91,16 @@
             border-radius: 20px 20px 0 0 !important;
         }
 
+        /* STYLES UNIFIÉS POUR TOUS LES CHAMPS DU FORMULAIRE */
         .form-control, .form-select {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background-color: #2a2a3a;
+            border: 1px solid rgba(255, 255, 255, 0.3);
             color: white;
             backdrop-filter: blur(5px);
         }
 
         .form-control:focus, .form-select:focus {
-            background: rgba(255, 255, 255, 0.15);
+            background-color: #2a2a3a;
             border-color: var(--primary);
             box-shadow: 0 0 0 0.25rem rgba(58, 134, 255, 0.25);
             color: white;
@@ -107,6 +108,43 @@
 
         .form-control::placeholder {
             color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Style pour l'input de date */
+        input[type="date"].form-control {
+            color-scheme: dark;
+        }
+
+        input[type="date"].form-control::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.8;
+            cursor: pointer;
+        }
+
+        input[type="date"].form-control::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+
+        /* Style pour les options des menus déroulants */
+        select.form-select option {
+            background-color: #2a2a3a;
+            color: white;
+            padding: 8px;
+        }
+
+        select.form-select option:hover {
+            background-color: var(--primary);
+        }
+
+        select.form-select option:checked {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+        }
+
+        /* Pour Chrome, Safari, Edge - menu déroulant */
+        select.form-select::-webkit-listbox {
+            background-color: #2a2a3a;
+            color: white;
         }
 
         .form-label {
@@ -434,7 +472,6 @@
         // Validation côté client
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.querySelector('form');
-            const submitBtn = form.querySelector('button[type="submit"]');
             
             form.addEventListener('submit', function(e) {
                 // Validation supplémentaire si nécessaire
