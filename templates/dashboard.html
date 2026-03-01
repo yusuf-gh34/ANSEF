@@ -61,38 +61,204 @@
             font-weight: 600;
         }
 
-        /* Navigation moderne */
+        /* Navigation moderne améliorée */
         .navbar-modern {
-            background: rgba(26, 26, 46, 0.9);
+            background: rgba(26, 26, 46, 0.95);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: var(--shadow-sm);
-            padding: 1rem 0;
+            padding: 0.8rem 0;
             transition: all 0.3s ease;
         }
 
         .navbar-modern .navbar-brand {
             font-weight: 800;
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
             letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-modern .navbar-brand i {
+            font-size: 1.8rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .navbar-modern .nav-link {
             color: var(--light) !important;
             font-weight: 500;
-            padding: 0.5rem 1rem;
-            border-radius: 10px;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            position: relative;
+            margin: 0 2px;
+        }
+
+        .navbar-modern .nav-link i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            color: var(--primary-light);
             transition: all 0.3s ease;
         }
 
         .navbar-modern .nav-link:hover {
-            background: rgba(58, 134, 255, 0.2);
+            background: rgba(58, 134, 255, 0.15);
             transform: translateY(-2px);
+        }
+
+        .navbar-modern .nav-link:hover i {
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .navbar-modern .nav-link.active {
+            background: rgba(58, 134, 255, 0.2);
+            position: relative;
+        }
+
+        .navbar-modern .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 3px;
+            background: var(--gradient-primary);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .navbar-modern .nav-link.active i {
+            color: var(--primary);
+        }
+
+        /* Badge de notification */
+        .nav-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--secondary);
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        /* Avatar utilisateur */
+        .user-avatar-nav {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(58, 134, 255, 0.3);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-avatar-nav:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(58, 134, 255, 0.4);
+        }
+
+        /* Dropdown personnalisé */
+        .dropdown-menu-modern {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 8px;
+            margin-top: 10px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .dropdown-item-modern {
+            color: var(--light);
+            padding: 10px 15px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dropdown-item-modern:hover {
+            background: rgba(58, 134, 255, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .dropdown-item-modern i {
+            width: 20px;
+            color: var(--primary-light);
+        }
+
+        .dropdown-divider-modern {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 8px 0;
+        }
+
+        /* Tooltip pour navigation */
+        .nav-link-tooltip {
+            position: relative;
+        }
+
+        .nav-link-tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            z-index: 1000;
+        }
+
+        /* Version mobile de la navigation */
+        @media (max-width: 991px) {
+            .nav-section {
+                border-right: none;
+                padding: 5px 0;
+            }
+            
+            .nav-section-title {
+                display: none;
+            }
+            
+            .navbar-modern .nav-link {
+                padding: 0.8rem 1rem;
+            }
+            
+            .navbar-modern .nav-link.active::after {
+                display: none;
+            }
+            
+            .navbar-modern .nav-link:hover {
+                transform: translateX(5px);
+            }
         }
 
         /* Main container */
@@ -367,6 +533,31 @@
             box-shadow: 0 15px 40px rgba(58, 134, 255, 0.6);
         }
 
+        .fab-tooltip {
+            position: absolute;
+            right: 70px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .fab-container {
+            position: relative;
+        }
+
+        .fab-container:hover .fab-tooltip {
+            opacity: 1;
+            transform: translateY(-50%) translateX(-5px);
+        }
+
         /* Badges */
         .badge-modern {
             display: inline-flex;
@@ -379,6 +570,7 @@
             color: white;
             border: 1px solid rgba(255, 255, 255, 0.2);
             backdrop-filter: blur(5px);
+            text-decoration: none;
         }
 
         /* Custom animations */
@@ -568,12 +760,12 @@
     </style>
 </head>
 <body class="gradient-animate">
-    <!-- Navigation -->
+    <!-- Navigation améliorée avec organisation claire et libellés appropriés -->
     <nav class="navbar navbar-expand-lg navbar-modern fixed-top">
         <div class="container">
-            <a class="navbar-brand" href="#">
-                <i class="fas fa-heartbeat me-2"></i>
-                Ansef
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-heartbeat"></i>
+                <span>Ansef</span>
             </a>
             
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -582,50 +774,71 @@
             
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-center">
-                    <li class="nav-item mx-2">
-                        <a class="nav-link active" href="{{ url_for('dashboard') }}">
-                            <i class="fas fa-home me-1"></i>Dashboard
+                    <!-- Accueil (Dashboard) -->
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('dashboard') }}" data-tooltip="Retour à l'accueil">
+                            <i class="fas fa-home"></i>
+                            <span>Accueil</span>
                         </a>
                     </li>
-                    <li class="nav-item mx-2">
-                        <a class="nav-link" href="{{ url_for('historique_repas') }}">
-                            <i class="fas fa-history me-1"></i>Historique
+
+                    <!-- Section Alimentation -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-utensils"></i>
+                            <span>Alimentation</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-modern">
+                            <li><a class="dropdown-item dropdown-item-modern" href="{{ url_for('ajouter_repas') }}"><i class="fas fa-plus-circle"></i>Ajouter un repas</a></li>
+                            <li><a class="dropdown-item dropdown-item-modern" href="{{ url_for('historique_repas') }}"><i class="fas fa-history"></i>Historique des repas</a></li>
+                            <li><a class="dropdown-item dropdown-item-modern" href="{{ url_for('preferences_alimentaires') }}"><i class="fas fa-heart"></i>Préférences alimentaires</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Section Activité (simplifiée) -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-running"></i>
+                            <span>Activité</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-modern">
+                            <li><a class="dropdown-item dropdown-item-modern" href="{{ url_for('ajouter_activite') }}"><i class="fas fa-plus-circle"></i>Ajouter une activité</a></li>
+                            <li><a class="dropdown-item dropdown-item-modern" href="{{ url_for('historique_activites') }}"><i class="fas fa-history"></i>Historique des activités</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Section Planning -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Planning</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-modern">
+                            <li><a class="dropdown-item dropdown-item-modern" href="{{ url_for('generer_planning') }}"><i class="fas fa-magic"></i>Générer un planning</a></li>
+                            <li><a class="dropdown-item dropdown-item-modern" href="{{ url_for('mes_plannings') }}"><i class="fas fa-calendar-check"></i>Mes plannings</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Dashboard (anciennement Statistiques) -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('statistiques') }}" data-tooltip="Tableau de bord statistiques">
+                            <i class="fas fa-chart-line"></i>
+                            <span class="d-none d-lg-inline ms-1">Dashboard</span>
                         </a>
                     </li>
-                    <!-- Lien vers les Préférences Alimentaires -->
-                    <li class="nav-item mx-2">
-                        <a class="nav-link" href="{{ url_for('preferences_alimentaires') }}">
-                            <i class="fas fa-heart me-1"></i>Préférences
-                        </a>
-                    </li>
-                    <!-- Lien vers les Plannings -->
-                    <li class="nav-item mx-2">
-                        <a class="nav-link" href="{{ url_for('mes_plannings') }}">
-                            <i class="fas fa-calendar-alt me-1"></i>Planning
-                        </a>
-                    </li>
-                    <li class="nav-item mx-2">
-                        <a class="nav-link" href="{{ url_for('profil') }}">
-                            <i class="fas fa-user me-1"></i>Profil
-                        </a>
-                    </li>
-                    <li class="nav-item mx-2">
-                        <a class="nav-link" href="{{ url_for('statistiques') }}">
-                            <i class="fas fa-chart-line me-1"></i>Statistiques
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown mx-2">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
-                            <div class="user-avatar-sm me-2" style="width: 36px; height: 36px; background: var(--gradient-primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; box-shadow: 0 4px 10px rgba(58, 134, 255, 0.3);">
+
+                    <!-- Section Profil simplifiée -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar-nav">
                                 {{ user.prenom[0] }}{{ user.nom[0] }}
                             </div>
-                            {{ user.prenom }}
+                            <span>{{ user.prenom }}</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end" style="background: rgba(26, 26, 46, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1);">
-                            <li><a class="dropdown-item text-white" href="{{ url_for('profil') }}"><i class="fas fa-user me-2"></i>Profil</a></li>
-                            <li><a class="dropdown-item text-white" href="{{ url_for('details_calories') }}"><i class="fas fa-fire me-2"></i>Détails calories</a></li>
-                            <li><hr class="dropdown-divider" style="border-color: rgba(255, 255, 255, 0.1);"></li>
-                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-modern">
+                            <li><a class="dropdown-item dropdown-item-modern" href="{{ url_for('profil') }}"><i class="fas fa-id-card"></i>Mon profil</a></li>
+                            <li><hr class="dropdown-divider dropdown-divider-modern"></li>
+                            <li><a class="dropdown-item dropdown-item-modern text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i>Déconnexion</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -633,7 +846,7 @@
         </div>
     </nav>
 
-    <!-- Main Content -->
+    <!-- Main Content (le reste du contenu reste identique) -->
     <div class="container main-container">
         <!-- Welcome Section -->
         <div class="welcome-section" data-aos="fade-up">
@@ -850,39 +1063,48 @@
         </div>
 
         <!-- Quick Actions -->
-        <div class="quick-actions-grid" data-aos="fade-up" data-aos-delay="500">
-            <a href="{{ url_for('ajouter_repas') }}" class="action-btn">
-                <div class="action-icon">
-                    <i class="fas fa-utensils"></i>
-                </div>
-                <h5 class="fw-bold mb-2">Nouveau Repas</h5>
-                <p class="text-muted small mb-0">Ajoutez votre consommation alimentaire</p>
-            </a>
-            
-            <a href="{{ url_for('ajouter_activite') }}" class="action-btn">
-                <div class="action-icon" style="background: var(--gradient-success);">
-                    <i class="fas fa-running"></i>
-                </div>
-                <h5 class="fw-bold mb-2">Nouvelle Activité</h5>
-                <p class="text-muted small mb-0">Enregistrez votre exercice physique</p>
-            </a>
-            
-            <a href="{{ url_for('generer_planning') }}" class="action-btn">
-                <div class="action-icon" style="background: linear-gradient(135deg, #ff006e 0%, #8338ec 100%);">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
-                <h5 class="fw-bold mb-2">Générer Planning</h5>
-                <p class="text-muted small mb-0">Créez un planning personnalisé</p>
-            </a>
-            
-            <a href="{{ url_for('profil') }}" class="action-btn">
-                <div class="action-icon" style="background: var(--gradient-accent);">
-                    <i class="fas fa-user"></i>
-                </div>
-                <h5 class="fw-bold mb-2">Mon Profil</h5>
-                <p class="text-muted small mb-0">Gérez vos informations personnelles</p>
-            </a>
+<div class="quick-actions-grid" data-aos="fade-up" data-aos-delay="500">
+    <a href="{{ url_for('ajouter_repas') }}" class="action-btn">
+        <div class="action-icon">
+            <i class="fas fa-utensils"></i>
         </div>
+        <h5 class="fw-bold mb-2">Nouveau Repas</h5>
+        <p class="text-muted small mb-0">Ajoutez votre consommation alimentaire</p>
+    </a>
+    
+    <a href="{{ url_for('ajouter_activite') }}" class="action-btn">
+        <div class="action-icon" style="background: var(--gradient-success);">
+            <i class="fas fa-running"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Nouvelle Activité</h5>
+        <p class="text-muted small mb-0">Enregistrez votre exercice physique</p>
+    </a>
+    
+    <!-- AJOUTEZ ICI LE BOUTON SCANNER QR -->
+    <a href="{{ url_for('scanner_qr') }}" class="action-btn">
+        <div class="action-icon" style="background: linear-gradient(135deg, #3a86ff 0%, #8338ec 100%);">
+            <i class="fas fa-qrcode"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Scanner</h5>
+        <p class="text-muted small mb-0">Scannez un code-barres</p>
+    </a>
+    
+    <a href="{{ url_for('generer_planning') }}" class="action-btn">
+        <div class="action-icon" style="background: linear-gradient(135deg, #ff006e 0%, #8338ec 100%);">
+            <i class="fas fa-calendar-alt"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Générer Planning</h5>
+        <p class="text-muted small mb-0">Créez un planning personnalisé</p>
+    </a>
+    
+    <a href="{{ url_for('profil') }}" class="action-btn">
+        <div class="action-icon" style="background: var(--gradient-accent);">
+            <i class="fas fa-user"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Mon Profil</h5>
+        <p class="text-muted small mb-0">Gérez vos informations personnelles</p>
+    </a>
+</div>
 
         <!-- Recent Activities & Meals -->
         <div class="row mt-5">
@@ -1036,11 +1258,6 @@
                                 <div class="mini-stat-label">Taille</div>
                             </div>
                         </div>
-                    </div>
-                    <div class="mt-3 text-center">
-                        <a href="{{ url_for('details_calories') }}" class="btn btn-sm btn-outline-primary">
-                            <i class="fas fa-info-circle me-1"></i>Détails calcul
-                        </a>
                     </div>
                 </div>
             </div>

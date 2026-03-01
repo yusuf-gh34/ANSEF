@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner Code-barres - Ansef</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- QuaggaJS pour le scan de codes-barres -->
+    <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --primary-dark: #2667cc;
+            --primary-light: #5d9cff;
+            --secondary: #ff006e;
+            --accent: #8338ec;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #38b000;
+            --warning: #ff9e00;
+            --danger: #ff0054;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: var(--light);
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar-modern {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem 0;
+        }
+
+        .navbar-modern .navbar-brand {
+            font-weight: 800;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-avatar-nav {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3a86ff 0%, #8338ec 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Main container */
+        .main-container {
+            padding-top: 100px;
+            padding-bottom: 50px;
+        }
+
+        /* Scanner card */
+        .scanner-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #scanner-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+            min-height: 300px;
+        }
+
+        #interactive.viewport {
+            position: relative;
+            width: 100%;
+            height: auto;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #interactive.viewport > canvas, 
+        #interactive.viewport > video {
+            max-width: 100%;
+            width: 100%;
+        }
+
+        canvas.drawing, 
+        canvas.drawingBuffer {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        #scan-region {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 200px;
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            animation: pulse 2s infinite;
+            z-index: 10;
+        }
+
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: scan 2s linear infinite;
+            top: 0;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { border-color: var(--primary); }
+            50% { border-color: var(--accent); }
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Product card */
+        .product-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-image {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 15px;
+            background: white;
+            padding: 10px;
+        }
+
+        .nutrient-badge {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nutrient-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nutrient-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Form controls */
+        .form-control-custom {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 12px 15px;
+            color: white;
+        }
+
+        .form-control-custom:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+            color: white;
+        }
+
+        .form-control-custom option {
+            background: var(--dark);
+            color: white;
+        }
+
+        /* Buttons */
+        .btn-custom {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(58, 134, 255, 0.3);
+            color: white;
+        }
+
+        .btn-outline-custom {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-outline-custom:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Toast notification */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Scanner status */
+        .scanner-status {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px;
+            font-size: 0.9rem;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-modern fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-heartbeat"></i>
+                <span>Ansef</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars text-white"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-home me-1"></i>Accueil
+                        </a>
+                    </li>
+                   
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar-nav">
+                                {{ user.prenom[0] }}{{ user.nom[0] }}
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="background: rgba(26, 26, 46, 0.95);">
+                            <li><a class="dropdown-item text-white" href="{{ url_for('profil') }}"><i class="fas fa-id-card me-2"></i>Profil</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Scanner Card -->
+                <div class="scanner-card">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold">
+                            <i class="fas fa-barcode me-2" style="color: var(--primary);"></i>
+                            Scanner un Code-barres
+                        </h2>
+                        <p class="text-muted">Scannez le code-barres EAN-13 d'un produit alimentaire</p>
+                    </div>
+                    
+                    <!-- Scanner Container -->
+                    <div id="scanner-container">
+                        <div id="interactive" class="viewport"></div>
+                        <div id="scan-region">
+                            <div class="scan-line"></div>
+                        </div>
+                        <div id="scanner-status" class="scanner-status">En attente...</div>
+                    </div>
+                    
+                    <!-- Scanner Controls -->
+                    <div class="text-center mt-4">
+                        <button class="btn btn-custom btn-primary-custom" id="start-scanner" onclick="startScanner()">
+                            <i class="fas fa-play me-2"></i>Démarrer le scanner
+                        </button>
+                        <button class="btn btn-custom btn-outline-custom" id="stop-scanner" style="display: none;" onclick="stopScanner()">
+                            <i class="fas fa-stop me-2"></i>Arrêter
+                        </button>
+                    </div>
+                    
+                    <!-- Manual Input -->
+                    <div class="mt-4">
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-custom" id="manual-code" 
+                                   placeholder="Ou entrez le code-barres manuellement (13 chiffres)">
+                            <button class="btn btn-custom btn-primary-custom" type="button" id="search-manual">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading -->
+                    <div id="loading" style="display: none;" class="text-center mt-4">
+                        <div class="loading-spinner"></div>
+                        <p class="mt-2">Recherche du produit...</p>
+                    </div>
+                    
+                    <!-- Error Message -->
+                    <div id="error-message" class="alert alert-danger mt-4" style="display: none; background: rgba(255, 0, 84, 0.2); border: 1px solid var(--danger); color: white;">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span id="error-text"></span>
+                    </div>
+                    
+                    <!-- Product Result -->
+                    <div id="product-result" style="display: none;">
+                        <!-- Le résultat du scan sera inséré ici -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Scanner variables
+        let scanning = false;
+        let quaggaInitialized = false;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM chargé, initialisation...");
+            
+            // Vérifier que Quagga est chargé
+            if (typeof Quagga === 'undefined') {
+                console.error("Quagga n'est pas chargé!");
+                showError("Erreur de chargement du scanner");
+            } else {
+                console.log("Quagga chargé avec succès");
+            }
+            
+            // Manual search
+            document.getElementById('search-manual').addEventListener('click', function() {
+                const code = document.getElementById('manual-code').value.trim();
+                if (code) {
+                    // Vérifier que c'est un code valide (13 chiffres pour EAN-13)
+                    if (/^\d{13}$/.test(code)) {
+                        searchProduct(code);
+                    } else {
+                        showError('Le code-barres doit contenir 13 chiffres (format EAN-13)');
+                    }
+                } else {
+                    showError('Veuillez entrer un code-barres');
+                }
+            });
+            
+            // Enter key in manual input
+            document.getElementById('manual-code').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('search-manual').click();
+                }
+            });
+            
+            // Nettoyer Quagga à la fermeture de la page
+            window.addEventListener('beforeunload', function() {
+                if (scanning) {
+                    stopScanner();
+                }
+            });
+        });
+
+        // Scanner functions
+        function startScanner() {
+            console.log("Démarrage du scanner de codes-barres...");
+            
+            if (scanning) {
+                console.log("Scanner déjà en cours");
+                return;
+            }
+            
+            if (!Quagga) {
+                showError("Bibliothèque de scan non disponible");
+                return;
+            }
+            
+            updateScannerStatus("Initialisation de la caméra...");
+            
+            // Configuration de Quagga pour les codes-barres EAN-13
+            Quagga.init({
+                inputStream: {
+                    name: "Live",
+                    type: "LiveStream",
+                    target: document.querySelector('#interactive'),
+                    constraints: {
+                        facingMode: "environment", // Caméra arrière
+                        width: { min: 640 },
+                        height: { min: 480 },
+                        aspectRatio: { min: 1, max: 2 }
+                    },
+                },
+                decoder: {
+                    readers: [
+                        "ean_reader", // EAN-13
+                        "ean_8_reader", // EAN-8
+                        "upc_reader", // UPC
+                        "upc_e_reader", // UPC-E
+                        "code_128_reader", // Code 128
+                        "code_39_reader" // Code 39
+                    ],
+                    debug: {
+                        showCanvas: true,
+                        showPatches: false,
+                        showFoundPatches: false,
+                        showSkeleton: false,
+                        showLabels: false,
+                        showPatchLabels: false,
+                        showRemainingPatchLabels: false,
+                        boxFromPatches: {
+                            showTransformed: false,
+                            showTransformedBox: false,
+                            showBB: false
+                        }
+                    }
+                },
+                locate: true,
+                numOfWorkers: 4,
+                frequency: 10
+            }, function(err) {
+                if (err) {
+                    console.error("Erreur d'initialisation Quagga:", err);
+                    showError("Erreur d'initialisation de la caméra: " + err.message);
+                    return;
+                }
+                
+                console.log("Quagga initialisé avec succès");
+                quaggaInitialized = true;
+                
+                // Démarrer le scan
+                Quagga.start();
+                scanning = true;
+                
+                // Mettre à jour l'interface
+                document.getElementById('start-scanner').style.display = 'none';
+                document.getElementById('stop-scanner').style.display = 'inline-block';
+                
+                updateScannerStatus("Prêt à scanner. Placez le code-barres dans le cadre.");
+                
+                // Gérer la détection de codes
+                Quagga.onDetected(function(result) {
+                    handleBarcodeDetected(result);
+                });
+                
+                // Gérer les erreurs de process
+                Quagga.onProcessed(function(result) {
+                    if (result && result.codeResult) {
+                        // Code détecté mais pas encore validé
+                        updateScannerStatus("Code détecté, analyse en cours...");
+                    }
+                });
+            });
+        }
+
+        function handleBarcodeDetected(result) {
+            if (!scanning) return;
+            
+            const code = result.codeResult.code;
+            console.log("Code-barres détecté:", code);
+            
+            // Vérifier que le code est valide (EAN-13 a 13 chiffres)
+            if (code && code.length >= 8) {
+                console.log("Code-barres valide trouvé:", code);
+                
+                // Vibrer si supporté
+                if (navigator.vibrate) {
+                    navigator.vibrate(200);
+                }
+                
+                updateScannerStatus("✅ Code détecté: " + code);
+                
+                // Arrêter le scan pour éviter les détections multiples
+                stopScanner();
+                
+                // Rechercher le produit
+                searchProduct(code);
+            }
+        }
+
+        function stopScanner() {
+            console.log("Arrêt du scanner");
+            
+            if (Quagga && quaggaInitialized) {
+                try {
+                    Quagga.stop();
+                    Quagga.offDetected(handleBarcodeDetected);
+                } catch (e) {
+                    console.error("Erreur arrêt Quagga:", e);
+                }
+            }
+            
+            scanning = false;
+            quaggaInitialized = false;
+            
+            document.getElementById('start-scanner').style.display = 'inline-block';
+            document.getElementById('stop-scanner').style.display = 'none';
+            
+            updateScannerStatus("Scanner arrêté");
+        }
+
+        function updateScannerStatus(message) {
+            document.getElementById('scanner-status').textContent = message;
+        }
+
+        // Search product
+        function searchProduct(code) {
+            showLoading();
+            hideError();
+            
+            console.log("Recherche du produit avec code:", code);
+            
+            fetch(`/rechercher-aliment-code?code=${encodeURIComponent(code)}`)
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    
+                    if (data.success) {
+                        if (data.source === 'local') {
+                            displayProductForm(data.aliment);
+                        } else {
+                            displayNewProductForm(data.aliment);
+                        }
+                    } else {
+                        showError('Produit non trouvé: ' + (data.message || 'Veuillez réessayer'));
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    console.error("Erreur recherche:", error);
+                    showError('Erreur de recherche: ' + error.message);
+                });
+        }
+
+        // Display form for existing product
+        function displayProductForm(aliment) {
+            const html = `
+                <div class="product-card">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            ${aliment.image_url ? 
+                                `<img src="${aliment.image_url}" class="product-image" alt="${aliment.nom}">` : 
+                                `<div class="product-image d-flex align-items-center justify-content-center bg-light">
+                                    <i class="fas fa-utensils fa-3x text-muted"></i>
+                                </div>`
+                            }
+                        </div>
+                        <div class="col-md-9">
+                            <h4 class="fw-bold">${aliment.nom}</h4>
+                            ${aliment.marque ? `<p class="text-muted">${aliment.marque}</p>` : ''}
+                            
+                            <div class="row g-2 mt-3">
+                                <div class="col-3">
+                                    <div class="nutrient-badge">
+                                        <div class="nutrient-value">${aliment.calories}</div>
+                                        <div class="nutrient-label">kcal</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="nutrient-badge">
+                                        <div class="nutrient-value">${aliment.proteines}g</div>
+                                        <div class="nutrient-label">Protéines</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="nutrient-badge">
+                                        <div class="nutrient-value">${aliment.glucides}g</div>
+                                        <div class="nutrient-label">Glucides</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="nutrient-badge">
+                                        <div class="nutrient-value">${aliment.lipides}g</div>
+                                        <div class="nutrient-label">Lipides</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <form id="quick-add-form" class="mt-4">
+                                <input type="hidden" id="aliment-id" value="${aliment.id}">
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Quantité (g)</label>
+                                        <input type="number" class="form-control form-control-custom" id="quantite" value="100" min="1" max="1000" step="10">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Type de repas</label>
+                                        <select class="form-control form-control-custom" id="type-repas">
+                                            <option value="Petit-déjeuner">Petit-déjeuner</option>
+                                            <option value="Déjeuner" selected>Déjeuner</option>
+                                            <option value="Dîner">Dîner</option>
+                                            <option value="Collation">Collation</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Date</label>
+                                        <input type="date" class="form-control form-control-custom" id="date-repas" value="${today}">
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex gap-2 mt-4">
+                                    <button type="button" class="btn btn-custom btn-primary-custom flex-grow-1" onclick="addToMeal()">
+                                        <i class="fas fa-plus-circle me-2"></i>Ajouter au repas
+                                    </button>
+                                    <button type="button" class="btn btn-custom btn-outline-custom" onclick="resetScanner()">
+                                        <i class="fas fa-redo me-2"></i>Nouveau scan
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('product-result').innerHTML = html;
+            document.getElementById('product-result').style.display = 'block';
+            
+            // Scroll jusqu'au résultat
+            document.getElementById('product-result').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Display form for new product from OpenFoodFacts
+        function displayNewProductForm(aliment) {
+            // Échapper les caractères spéciaux pour JSON
+            const alimentJson = JSON.stringify(aliment).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            
+            const html = `
+                <div class="product-card">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            ${aliment.image_url ? 
+                                `<img src="${aliment.image_url}" class="product-image" alt="${aliment.nom}">` : 
+                                `<div class="product-image d-flex align-items-center justify-content-center bg-light">
+                                    <i class="fas fa-utensils fa-3x text-muted"></i>
+                                </div>`
+                            }
+                        </div>
+                        <div class="col-md-9">
+                            <h4 class="fw-bold">${aliment.nom}</h4>
+                            ${aliment.marque ? `<p class="text-muted">${aliment.marque}</p>` : ''}
+                            
+                            <div class="alert alert-info" style="background: rgba(58, 134, 255, 0.2); border: 1px solid var(--primary); color: white;">
+                                <i class="fas fa-cloud-download-alt me-2"></i>
+                                Nouveau produit trouvé sur OpenFoodFacts
+                            </div>
+                            
+                            <div class="row g-2 mt-3">
+                                <div class="col-3">
+                                    <div class="nutrient-badge">
+                                        <div class="nutrient-value">${aliment.calories.toFixed(1)}</div>
+                                        <div class="nutrient-label">kcal</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="nutrient-badge">
+                                        <div class="nutrient-value">${aliment.proteines.toFixed(1)}g</div>
+                                        <div class="nutrient-label">Protéines</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="nutrient-badge">
+                                        <div class="nutrient-value">${aliment.glucides.toFixed(1)}g</div>
+                                        <div class="nutrient-label">Glucides</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="nutrient-badge">
+                                        <div class="nutrient-value">${aliment.lipides.toFixed(1)}g</div>
+                                        <div class="nutrient-label">Lipides</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex gap-2 mt-4">
+                                <button class="btn btn-custom btn-primary-custom flex-grow-1" onclick='addNewProductToDatabase(${alimentJson})'>
+                                    <i class="fas fa-save me-2"></i>Ajouter à ma base
+                                </button>
+                                <button class="btn btn-custom btn-outline-custom" onclick="resetScanner()">
+                                    <i class="fas fa-times me-2"></i>Annuler
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('product-result').innerHTML = html;
+            document.getElementById('product-result').style.display = 'block';
+            
+            // Scroll jusqu'au résultat
+            document.getElementById('product-result').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Add new product to database
+        function addNewProductToDatabase(aliment) {
+            showLoading();
+            
+            fetch('/ajouter-aliment-depuis-api', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(aliment)
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                
+                if (data.success) {
+                    showToast('✅ Produit ajouté à votre base !');
+                    
+                    // Recharger le produit pour l'ajouter au repas
+                    fetch(`/aliment/${data.aliment_id}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                displayProductForm(data.aliment);
+                            }
+                        });
+                } else {
+                    showError('Erreur lors de l\'ajout: ' + data.message);
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error("Erreur ajout:", error);
+                showError('Erreur lors de l\'ajout: ' + error.message);
+            });
+        }
+
+        // Add to meal
+        function addToMeal() {
+            const alimentId = document.getElementById('aliment-id').value;
+            const quantite = document.getElementById('quantite').value;
+            const typeRepas = document.getElementById('type-repas').value;
+            const dateRepas = document.getElementById('date-repas').value;
+            
+            if (!quantite || quantite <= 0) {
+                showError('Veuillez entrer une quantité valide');
+                return;
+            }
+            
+            showLoading();
+            
+            fetch('/ajouter-repas-rapide', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    aliment_id: parseInt(alimentId),
+                    quantite: parseFloat(quantite),
+                    type_repas: typeRepas,
+                    date_repas: dateRepas
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                
+                if (data.success) {
+                    showToast('✅ Aliment ajouté au repas avec succès !');
+                    
+                    // Rediriger vers l'historique après 2 secondes
+                    setTimeout(() => {
+                        window.location.href = '/historique-repas';
+                    }, 2000);
+                } else {
+                    showError(data.message || 'Erreur lors de l\'ajout');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error("Erreur ajout repas:", error);
+                showError('Erreur lors de l\'ajout: ' + error.message);
+            });
+        }
+
+        // Reset scanner
+        function resetScanner() {
+            document.getElementById('product-result').style.display = 'none';
+            document.getElementById('product-result').innerHTML = '';
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('manual-code').value = '';
+        }
+
+        // Helper functions
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function showError(message) {
+            document.getElementById('error-text').textContent = message;
+            document.getElementById('error-message').style.display = 'block';
+            
+            // Cacher après 5 secondes
+            setTimeout(() => {
+                document.getElementById('error-message').style.display = 'none';
+            }, 5000);
+        }
+
+        function hideError() {
+            document.getElementById('error-message').style.display = 'none';
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-check-circle me-2" style="color: var(--success);"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Get today's date
+        const today = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import pytz
 from sqlalchemy import text, func, desc
 import json
 import random
+import requests
 
 # Initialisation de l'application Flask
 app = Flask(__name__)
@@ -71,6 +72,12 @@ class Aliment(db.Model):
     proteines = db.Column(db.Float)
     glucides = db.Column(db.Float)
     lipides = db.Column(db.Float)
+    code_barres = db.Column(db.String(50), unique=True, nullable=True)  # Code-barres EAN-13
+    image_url = db.Column(db.String(500), nullable=True)  # URL de l'image du produit
+    marque = db.Column(db.String(100), nullable=True)  # Marque du produit
+    quantite_package = db.Column(db.String(50), nullable=True)  # Quantité du package
+    source = db.Column(db.String(20), default='local')  # local, openfoodfacts
+    date_ajout = db.Column(db.DateTime, default=datetime.now)
 
 class RepasAliment(db.Model):
     idrepas = db.Column(db.Integer, db.ForeignKey('repas.idrepas'), primary_key=True)
@@ -2262,6 +2269,320 @@ def show_routes():
             'path': rule.rule
         })
     return jsonify(routes)
+
+@app.route('/scanner-qr')
+@login_required
+def scanner_qr():
+    """Page du scanner QR code"""
+    if not current_user.profil_complet:
+        return redirect(url_for('completer_profil'))
+    
+    return render_template('scanner_qr.html', 
+                         user=current_user,
+                         today=date.today().strftime('%Y-%m-%d'))
+
+@app.route('/rechercher-aliment-code', methods=['GET'])
+@login_required
+def rechercher_aliment_code():
+    """Rechercher un aliment par code-barres (QR code) avec OpenFoodFacts"""
+    code = request.args.get('code', '').strip()
+    
+    if not code:
+        return jsonify({'success': False, 'message': 'Code vide'})
+    
+    # 1. D'abord chercher dans la base locale
+    aliment_local = Aliment.query.filter(
+        (Aliment.code_barres == code)
+    ).first()
+    
+    if aliment_local:
+        # Vérifier les préférences de l'utilisateur
+        preference = PreferenceAliment.query.filter_by(
+            utilisateur_id=current_user.id,
+            idaliment=aliment_local.idaliment,
+            categorie='exclu'
+        ).first()
+        
+        if preference:
+            return jsonify({
+                'success': False, 
+                'message': 'Cet aliment est dans votre liste d\'exclus',
+                'code': 'excluded'
+            })
+        
+        return jsonify({
+            'success': True,
+            'source': 'local',
+            'aliment': {
+                'id': aliment_local.idaliment,
+                'nom': aliment_local.nom,
+                'calories': aliment_local.calories,
+                'proteines': aliment_local.proteines,
+                'glucides': aliment_local.glucides,
+                'lipides': aliment_local.lipides,
+                'image_url': aliment_local.image_url,
+                'marque': aliment_local.marque,
+                'code_barres': aliment_local.code_barres
+            }
+        })
+    
+    # 2. Si pas trouvé localement, chercher sur OpenFoodFacts
+    try:
+        # L'API OpenFoodFacts utilise les codes-barres EAN-13
+        response = requests.get(
+            f'https://world.openfoodfacts.org/api/v0/product/{code}.json',
+            timeout=5
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            
+            if data.get('status') == 1:  # Produit trouvé
+                product = data.get('product', {})
+                
+                # Extraire les nutriments pour 100g
+                nutriments = product.get('nutriments', {})
+                
+                # Valeurs par défaut si non disponibles
+                calories = nutriments.get('energy-kcal_100g') or nutriments.get('energy_100g', 0)
+                if calories and isinstance(calories, str):
+                    calories = float(calories) if calories.replace('.', '').isdigit() else 0
+                
+                proteines = nutriments.get('proteins_100g', 0)
+                glucides = nutriments.get('carbohydrates_100g', 0)
+                lipides = nutriments.get('fat_100g', 0)
+                
+                # Gérer le cas où les valeurs sont des chaînes
+                try:
+                    proteines = float(proteines) if proteines else 0
+                except:
+                    proteines = 0
+                    
+                try:
+                    glucides = float(glucides) if glucides else 0
+                except:
+                    glucides = 0
+                    
+                try:
+                    lipides = float(lipides) if lipides else 0
+                except:
+                    lipides = 0
+                
+                # Créer un dictionnaire avec les informations du produit
+                aliment_info = {
+                    'nom': product.get('product_name', 'Nom inconnu'),
+                    'calories': float(calories) if calories else 0,
+                    'proteines': proteines,
+                    'glucides': glucides,
+                    'lipides': lipides,
+                    'image_url': product.get('image_url', product.get('image_front_url', '')),
+                    'marque': product.get('brands', 'Marque inconnue'),
+                    'quantite_package': product.get('quantity', ''),
+                    'code_barres': code,
+                    'ingredients': product.get('ingredients_text_fr', product.get('ingredients_text', '')),
+                    'labels': product.get('labels', ''),
+                    'categories': product.get('categories', '')
+                }
+                
+                return jsonify({
+                    'success': True,
+                    'source': 'openfoodfacts',
+                    'aliment': aliment_info
+                })
+        
+        # Produit non trouvé
+        return jsonify({
+            'success': False,
+            'message': 'Produit non trouvé dans OpenFoodFacts',
+            'code': 'not_found'
+        })
+        
+    except requests.exceptions.Timeout:
+        return jsonify({
+            'success': False,
+            'message': 'Timeout lors de la recherche sur OpenFoodFacts',
+            'code': 'timeout'
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'message': f'Erreur de recherche: {str(e)}',
+            'code': 'error'
+        })
+
+@app.route('/ajouter-aliment-depuis-api', methods=['POST'])
+@login_required
+def ajouter_aliment_depuis_api():
+    """Ajouter un aliment trouvé via API à la base locale"""
+    try:
+        data = request.get_json()
+        
+        if not data:
+            return jsonify({'success': False, 'message': 'Données manquantes'})
+        
+        code_barres = data.get('code_barres')
+        
+        # Vérifier si l'aliment existe déjà
+        existing = Aliment.query.filter_by(code_barres=code_barres).first()
+        if existing:
+            return jsonify({
+                'success': False, 
+                'message': 'Cet aliment existe déjà dans la base',
+                'aliment_id': existing.idaliment
+            })
+        
+        # Créer le nouvel aliment
+        nouvel_aliment = Aliment(
+            nom=data['nom'],
+            calories=data['calories'],
+            proteines=data['proteines'],
+            glucides=data['glucides'],
+            lipides=data['lipides'],
+            code_barres=code_barres,
+            image_url=data.get('image_url', ''),
+            marque=data.get('marque', ''),
+            quantite_package=data.get('quantite_package', ''),
+            source='openfoodfacts'
+        )
+        
+        db.session.add(nouvel_aliment)
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': f'Aliment "{data["nom"]}" ajouté avec succès!',
+            'aliment_id': nouvel_aliment.idaliment
+        })
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'message': str(e)})
+
+@app.route('/ajouter-repas-rapide', methods=['POST'])
+@login_required
+def ajouter_repas_rapide():
+    """Ajouter rapidement un aliment à un repas après scan"""
+    try:
+        data = request.get_json()
+        
+        aliment_id = data.get('aliment_id')
+        quantite = float(data.get('quantite', 100))
+        type_repas = data.get('type_repas')
+        date_repas_str = data.get('date_repas')
+        
+        if not all([aliment_id, type_repas, date_repas_str]):
+            return jsonify({'success': False, 'message': 'Données manquantes'})
+        
+        # Convertir la date
+        date_repas = datetime.strptime(date_repas_str, '%Y-%m-%d').date()
+        date_repas_complete = datetime.combine(date_repas, datetime.now().time())
+        
+        # Récupérer l'aliment
+        aliment = Aliment.query.get(aliment_id)
+        if not aliment:
+            return jsonify({'success': False, 'message': 'Aliment non trouvé'})
+        
+        # Vérifier les préférences
+        preference = PreferenceAliment.query.filter_by(
+            utilisateur_id=current_user.id,
+            idaliment=aliment_id,
+            categorie='exclu'
+        ).first()
+        
+        if preference:
+            return jsonify({'success': False, 'message': 'Cet aliment est exclu'})
+        
+        # Calculer les calories
+        calories_aliment = (aliment.calories * quantite) / 100
+        
+        # Créer le repas
+        nouveau_repas = Repas(
+            type_repas=type_repas,
+            date_repas=date_repas_complete,
+            total_calories=calories_aliment,
+            utilisateur_id=current_user.id
+        )
+        
+        db.session.add(nouveau_repas)
+        db.session.flush()
+        
+        # Ajouter l'aliment au repas
+        repas_aliment = RepasAliment(
+            idrepas=nouveau_repas.idrepas,
+            idaliment=aliment_id,
+            quantite=quantite
+        )
+        
+        db.session.add(repas_aliment)
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': 'Aliment ajouté au repas avec succès',
+            'repas_id': nouveau_repas.idrepas
+        })
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'message': str(e)})
+
+@app.route('/scans-recents', methods=['GET'])
+@login_required
+def scans_recents():
+    """Récupérer les aliments récemment scannés ou utilisés"""
+    from sqlalchemy import func
+    
+    # Récupérer les aliments les plus utilisés par l'utilisateur
+    aliments_utilises = db.session.query(
+        Aliment.idaliment,
+        Aliment.nom,
+        Aliment.calories,
+        Aliment.image_url,
+        Aliment.marque,
+        func.count(RepasAliment.idaliment).label('nb_utilisations')
+    ).outerjoin(RepasAliment, Aliment.idaliment == RepasAliment.idaliment)\
+     .outerjoin(Repas, RepasAliment.idrepas == Repas.idrepas)\
+     .filter((Repas.utilisateur_id == current_user.id) | (Repas.utilisateur_id == None))\
+     .group_by(Aliment.idaliment)\
+     .order_by(func.count(RepasAliment.idaliment).desc())\
+     .limit(15)\
+     .all()
+    
+    result = []
+    for aliment in aliments_utilises:
+        result.append({
+            'id': aliment.idaliment,
+            'nom': aliment.nom,
+            'calories': aliment.calories,
+            'image_url': aliment.image_url,
+            'marque': aliment.marque,
+            'utilisations': aliment.nb_utilisations or 0
+        })
+    
+    return jsonify(result)
+
+@app.route('/aliment/<int:aliment_id>', methods=['GET'])
+@login_required
+def get_aliment(aliment_id):
+    """Récupérer les détails d'un aliment"""
+    aliment = Aliment.query.get(aliment_id)
+    
+    if aliment:
+        return jsonify({
+            'success': True,
+            'aliment': {
+                'id': aliment.idaliment,
+                'nom': aliment.nom,
+                'calories': aliment.calories,
+                'proteines': aliment.proteines,
+                'glucides': aliment.glucides,
+                'lipides': aliment.lipides,
+                'image_url': aliment.image_url,
+                'marque': aliment.marque
+            }
+        })
+    
+    return jsonify({'success': False, 'message': 'Aliment non trouvé'})
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
